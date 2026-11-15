@@ -1,3 +1,24 @@
+export function buildOxygenCurve(segments) {
+  let currentO2 = 100.0;
+  let previousPoint = null;
+  const curve = [];
+
+  segments.forEach(segment => {
+    const points = segment.ruta || [];
+    const targetO2 = Number(segment.o2_restante_pct ?? currentO2);
+    const startO2 = currentO2;
+    points.forEach((point, index) => {
+      if (previousPoint && point[0] === previousPoint[0] && point[1] === previousPoint[1]) return;
+      const fraction = points.length > 1 ? index / (points.length - 1) : 1;
+      curve.push(startO2 + (targetO2 - startO2) * fraction);
+      previousPoint = point;
+    });
+    currentO2 = targetO2;
+  });
+
+  return curve;
+}
+
 export function drawProfile(context, canvas, terrain, route) {
   const rect = canvas.getBoundingClientRect();
   const ratio = window.devicePixelRatio || 1;
@@ -66,5 +87,29 @@ export function drawProfile(context, canvas, terrain, route) {
       context.fill();
     }
   });
+
+  const o2Curve = buildOxygenCurve(route.tramos);
+
+  if (o2Curve.length === coordinates.length) {
+    context.save();
+    context.setLineDash([3, 3]);
+    context.strokeStyle = "#82d4bb";
+    context.lineWidth = 1.6;
+    context.beginPath();
+    o2Curve.forEach((o2Val, idx) => {
+      const x = coordinates[idx][0];
+      const normalizedO2 = Math.max(0, Math.min(1, o2Val / 100.0));
+      const y = padding.top + chartHeight * (1 - normalizedO2);
+      if (idx === 0) context.moveTo(x, y);
+      else context.lineTo(x, y);
+    });
+    context.stroke();
+    context.restore();
+
+    context.fillStyle = "#82d4bb";
+    context.fillText("O₂ 100%", width - padding.right - 35, padding.top + 9);
+    context.fillText(`O₂ ${o2Curve[o2Curve.length - 1].toFixed(0)}%`, width - padding.right - 30, height - padding.bottom - 3);
+  }
+
   return { min, max };
 }

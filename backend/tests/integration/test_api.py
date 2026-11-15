@@ -1,3 +1,4 @@
+import pytest
 from fastapi.testclient import TestClient
 
 from ares.main import app
@@ -34,6 +35,12 @@ def test_plan_route_and_evacuation_contracts():
         assert plan["estado"] == "MISION_APROBADA"
         assert plan["viable"] is True
         assert len(plan["tramos"]) == 2
+        evacuation_preview = plan["evacuacion_tormenta"]
+        assert evacuation_preview["o2_restante_antes"] < 100
+        assert evacuation_preview["o2_restante"] == pytest.approx(
+            evacuation_preview["o2_restante_antes"] - evacuation_preview["o2_consumido_pct"],
+            abs=0.01,
+        )
 
         evacuation = client.post(
             "/api/calcular-evacuacion",

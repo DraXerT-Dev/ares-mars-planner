@@ -83,7 +83,9 @@ def calculate_route(
     for index, waypoint in enumerate(data.waypoints):
         _validate_coordinate(waypoint, f"waypoint[{index}]", terrain_service)
     try:
-        return mission_service.plan(data.habitat, list(data.waypoints), data.tormenta_solar)
+        return mission_service.plan(
+            data.habitat, list(data.waypoints), data.tormenta_solar, data.optimizar_orden
+        )
     except ValueError as error:
         raise HTTPException(400, str(error)) from error
 

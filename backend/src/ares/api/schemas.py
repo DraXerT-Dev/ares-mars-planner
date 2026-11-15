@@ -9,6 +9,7 @@ class RouteRequest(BaseModel):
     habitat: Coordinate
     waypoints: list[Coordinate] = Field(min_length=1, max_length=settings.max_waypoints)
     tormenta_solar: bool = False
+    optimizar_orden: bool = False
 
 
 class EvacuationRequest(BaseModel):

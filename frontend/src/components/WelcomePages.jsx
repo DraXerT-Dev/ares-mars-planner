@@ -6,7 +6,7 @@ function PublicHeader() {
   const { t } = useLanguage();
   return (
     <header className="welcome-header">
-      <a className="brand" href="/" aria-label="ARES, página de inicio">
+      <a className="brand" href="/" aria-label={t.homeLabel}>
         <span className="brand-mark">A</span>
         <span><strong>ARES</strong><small>MARS SURFACE SYSTEMS</small></span>
       </a>

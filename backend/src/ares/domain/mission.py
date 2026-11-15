@@ -1,5 +1,5 @@
 from ares.domain.models import Coordinate, MissionStatus, Terrain
-from ares.domain.routing import find_route_segment
+from ares.domain.routing import find_route_segment, optimize_waypoint_order
 
 
 def _segment(number, origin, destination, mass, oxygen_remaining, result, **extra):
@@ -21,13 +21,14 @@ def plan_eva_mission(
     habitat: Coordinate,
     waypoints: list[Coordinate],
     solar_storm: bool = False,
+    optimize_order: bool = False,
 ) -> dict:
     """Plan an EVA mission using the original prototype rules and formulas."""
     current_mass = 160.0
     sample_mass = 6.5
     oxygen_remaining = 100.0
     refill_threshold = 15.0
-    itinerary = list(waypoints)
+    itinerary = optimize_waypoint_order(habitat, waypoints) if optimize_order else list(waypoints)
     segments = []
     mission_aborted = False
     segment_number = 1

@@ -134,10 +134,32 @@ export function drawMap(
   if (route?.tramos?.length) route.tramos.forEach(segment => drawPath(segment.ruta || []));
   else if (waypoints.length) drawPath([habitat, ...waypoints]);
 
+  const evacuation = route?.evacuacion_tormenta;
+  if (evacuation?.ruta?.length) {
+    context.save();
+    context.setLineDash([6, 4]);
+    context.strokeStyle = "#ff4d4d";
+    context.lineWidth = Math.max(2.5, size / 240);
+    context.lineJoin = "round";
+    context.lineCap = "round";
+    context.shadowColor = "#380f0f";
+    context.shadowBlur = 8;
+    context.beginPath();
+    evacuation.ruta.forEach((point, index) => {
+      const [x, y] = gridToScreen(point, geometry, terrain);
+      if (index) context.lineTo(x, y); else context.moveTo(x, y);
+    });
+    context.stroke();
+    context.restore();
+  }
+
   const drawMarker = (point, color, label) => {
     const [x, y] = gridToScreen(point, geometry, terrain);
     drawPin(context, x, y, color, label);
   };
+  if (evacuation?.punto_alerta) {
+    drawMarker(evacuation.punto_alerta, "#ff4d4d", "ALERTA EVAC");
+  }
   if (layers.geology) stops.forEach((stop, index) =>
     drawMarker(stop.posicion, "#edcc75", `${String(index + 1).padStart(2, "0")}  ${stop.nombre}`)
   );

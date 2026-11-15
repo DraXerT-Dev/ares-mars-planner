@@ -29,9 +29,9 @@ function PlannerApp() {
   const orbitDragRef = useRef(null);
   const orbitMovedRef = useRef(false);
   const {
-    habitat, waypoints, mode, route, selectedStop, storm, busy, notice,
-    setMode, setStorm, setNotice, resetMission, addScientificStop,
-    selectMapPoint, undoWaypoint, calculateRoute
+    habitat, waypoints, mode, route, selectedStop, storm, optimizeOrder, busy, notice,
+    setMode, setStorm, setOptimizeOrder, setNotice, resetMission, addScientificStop,
+    selectMapPoint, undoWaypoint, removeWaypoint, calculateRoute, triggerDirectEvacuation
   } = useMissionPlanner();
   const [cursor, setCursor] = useState("RETÍCULA LOCAL · DEMO");
   const [tooltip, setTooltip] = useState(null);
@@ -191,6 +191,53 @@ function PlannerApp() {
   const isViable = Boolean(route?.viable);
   const hasGeoreferencedDtm = Boolean(terrain?.geografia);
 
+  function handleExportPlan() {
+    if (!route) return;
+    const geography = terrain?.geografia;
+    const toGeo = ([row, col]) => geography ? {
+      lat: Number((geography.lat_max - (row / (terrain.height - 1)) * (geography.lat_max - geography.lat_min)).toFixed(6)),
+      lon: Number((geography.lon_oeste + (col / (terrain.width - 1)) * (geography.lon_este - geography.lon_oeste)).toFixed(6))
+    } : null;
+
+    const payload = {
+      mision: "ARES-EVA",
+      timestamp: new Date().toISOString(),
+      estado: route.estado,
+      viable: route.viable,
+      distancia_total_m: totals.distance,
+      tiempo_estimado_min: Math.round(totals.distance / WALKING_SPEED_METERS_PER_MINUTE),
+      o2_final_pct: route.o2_final_pct,
+      radiacion_total_proxy: totals.radiation,
+      habitat: { celda: habitat, geo: toGeo(habitat) },
+      waypoints: waypoints.map(pt => ({ celda: pt, geo: toGeo(pt) })),
+      tramos: (route.tramos || []).map(tramo => ({
+        tramo: tramo.tramo,
+        origen: { celda: tramo.origen, geo: toGeo(tramo.origen) },
+        destino: { celda: tramo.destino, geo: toGeo(tramo.destino) },
+        distancia_m: tramo.distancia_m,
+        o2_restante_pct: tramo.o2_restante_pct,
+        radiacion_mSv: tramo.radiacion_mSv,
+        puntos_ruta: (tramo.ruta || []).map(pt => ({ celda: pt, geo: toGeo(pt) }))
+      })),
+      evacuacion_tormenta: route.evacuacion_tormenta ? {
+        ...route.evacuacion_tormenta,
+        punto_alerta: {
+          celda: route.evacuacion_tormenta.punto_alerta,
+          geo: toGeo(route.evacuacion_tormenta.punto_alerta)
+        }
+      } : null
+    };
+
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `ARES_mision_gale_${Date.now()}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+    setNotice(t.exportedSuccess);
+  }
+
   return (
     <>
       <header className="topbar">
@@ -246,13 +293,30 @@ function PlannerApp() {
             <div className="point-list" id="waypoint-list">
               <div className="point-item"><span className="point-symbol habitat-dot" /><span>{t.baseEva}</span><code>{habitat.join(", ")}</code></div>
               {waypoints.length ? waypoints.map((point, index) => (
-                <div className="point-item" key={`${point.join("-")}-${index}`}><span className="point-symbol waypoint-dot" /><span>{t.stop} {index + 1}</span><code>{point.join(", ")}</code></div>
+                <div className="point-item" key={`${point.join("-")}-${index}`}>
+                  <span className="point-symbol waypoint-dot" />
+                  <span>{t.stop} {index + 1}</span>
+                  <code>{point.join(", ")}</code>
+                  <button
+                    className="point-delete"
+                    onClick={(e) => { e.stopPropagation(); removeWaypoint(index); }}
+                    title={t.deleteStop}
+                    aria-label={t.deleteStop}
+                  >
+                    ✕
+                  </button>
+                </div>
               )) : <div className="empty-points">{t.noStops}</div>}
             </div>
             <div className="button-row">
               <button className="button button-quiet" onClick={undoWaypoint}>{t.undo}</button>
               <button className="button button-quiet" onClick={resetMission}>{t.clear}</button>
             </div>
+            <label className="optimize-option">
+              <span className="optimize-icon">⟲</span>
+              <span><b>{t.optimizeStops}</b><small>{t.optimizeStopsDesc}</small></span>
+              <input type="checkbox" checked={optimizeOrder} onChange={event => setOptimizeOrder(event.target.checked)} /><span className="switch" />
+            </label>
             <label className="storm-option">
               <span className="storm-icon">⚡</span>
               <span><b>{t.storm}</b><small>{t.stormDesc}</small></span>
@@ -296,6 +360,7 @@ function PlannerApp() {
               <div className="map-legend">
                 <span className="legend-line" /> {t.calculatedRoute}
                 {layers.curiosity && curiosityRoute?.segments?.length > 0 && <><span className="legend-rover" /> Curiosity</>}
+                {route?.evacuacion_tormenta && <><span className="legend-evac" style={{ display: "inline-block", width: 12, height: 2, background: "#ff4d4d", verticalAlign: "middle", marginRight: 4, marginLeft: 8 }} /> {t.evacuationProtocol}</>}
                 <span className="legend-pin" /> {t.sciencePoint}
               </div>
               <div className="map-tools"><button onClick={() => setZoom(value => Math.min(1.7, value + 0.15))} aria-label={t.zoomIn}>+</button><button onClick={() => setZoom(value => Math.max(0.75, value - 0.15))} aria-label={t.zoomOut}>−</button></div>
@@ -342,6 +407,25 @@ function PlannerApp() {
                 <Segment key={`${segment.tramo}-${index}`} segment={segment} index={index} />
               )) : <div className="empty-segments">{t.noSegments}</div>}
             </div>
+            {route?.evacuacion_tormenta && (
+              <div className="evacuation-card">
+                <div className="evacuation-header">
+                  <span className="evac-badge">⚡ {t.evacuationProtocol}</span>
+                  <span className="evac-status">{route.evacuacion_tormenta.supervivencia ? t.evacViable : t.evacCritical}</span>
+                </div>
+                <p>{t.evacuationRouteDesc}</p>
+                <div className="evac-metrics">
+                  <span>↔ {Number(route.evacuacion_tormenta.distancia_m || 0).toFixed(0)} m</span>
+                  <span>⌁ O₂ -{Number(route.evacuacion_tormenta.o2_consumido_pct || 0).toFixed(1)}%</span>
+                  <span>◉ {Number(route.evacuacion_tormenta.radiacion_mSv || 0).toFixed(3)} mSv</span>
+                </div>
+              </div>
+            )}
+            {route?.tramos?.length > 0 && (
+              <button className="button button-quiet export-button" onClick={handleExportPlan}>
+                <span>📥 {t.exportPlan}</span>
+              </button>
+            )}
           </section>
           <section className="panel science-detail">
             <span className="eyebrow">{t.context}</span>

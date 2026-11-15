@@ -1,7 +1,7 @@
 from ares.config import Settings
 from ares.domain.mission import plan_eva_mission
 from ares.domain.models import MissionStatus
-from ares.domain.routing import find_route_segment
+from ares.domain.routing import calculate_step_cost, find_route_segment
 from ares.services.terrain_service import TerrainService
 
 
@@ -10,11 +10,17 @@ class MissionService:
         self._terrain_service = terrain_service
         self._minimum_reserve = settings.minimum_oxygen_reserve_pct
 
-    def plan(self, habitat: tuple[int, int], waypoints: list[tuple[int, int]], solar_storm: bool) -> dict:
+    def plan(
+        self,
+        habitat: tuple[int, int],
+        waypoints: list[tuple[int, int]],
+        solar_storm: bool,
+        optimize_order: bool = False,
+    ) -> dict:
         safe_habitat = self._terrain_service.nearest_safe_point(habitat)
         safe_waypoints = [self._terrain_service.nearest_safe_point(point) for point in waypoints]
         result = plan_eva_mission(
-            self._terrain_service.terrain, safe_habitat, safe_waypoints, solar_storm
+            self._terrain_service.terrain, safe_habitat, safe_waypoints, solar_storm, optimize_order
         )
 
         domain_status = result.get("estado")
@@ -59,13 +65,33 @@ class MissionService:
 
     def _evacuation_preview(self, result, habitat, waypoints):
         try:
-            reference_segment = next(
-                (segment for segment in result.get("tramos", []) if tuple(segment["destino"]) != habitat),
+            segments = result.get("tramos", [])
+            reference_index = next(
+                (
+                    index for index, segment in enumerate(segments)
+                    if tuple(segment["destino"]) != habitat
+                ),
                 None,
             )
-            if reference_segment and reference_segment.get("ruta"):
+            oxygen_at_alert = 100.0
+            if reference_index is not None and segments[reference_index].get("ruta"):
+                reference_segment = segments[reference_index]
                 points = reference_segment["ruta"]
-                alert_point = tuple(points[len(points) // 2])
+                alert_index = len(points) // 2
+                alert_point = tuple(points[alert_index])
+                for segment in segments[:reference_index]:
+                    oxygen_at_alert = float(segment.get("o2_restante_pct", oxygen_at_alert))
+                    if segment.get("tipo") == "RECARGA_O2":
+                        oxygen_at_alert = 100.0
+                terrain = self._terrain_service.terrain
+                mass = float(reference_segment.get("masa_astronauta_kg", 180.0))
+                storm = bool(result.get("alerta_tormenta_solar", False))
+                for start, end in zip(points[:alert_index], points[1 : alert_index + 1]):
+                    normalized_distance = math.hypot(end[0] - start[0], end[1] - start[1])
+                    _, oxygen_spent, _, _ = calculate_step_cost(
+                        start, end, normalized_distance, terrain, mass, storm
+                    )
+                    oxygen_at_alert -= oxygen_spent
             else:
                 alert_point = waypoints[0] if waypoints else habitat
             evacuation = find_route_segment(
@@ -73,6 +99,14 @@ class MissionService:
             )
             if not evacuation:
                 return None
-            return {"punto_alerta": list(alert_point), **evacuation}
+            oxygen_at_alert = max(0.0, oxygen_at_alert)
+            remaining = round(oxygen_at_alert - float(evacuation["o2_consumido_pct"]), 2)
+            return {
+                "punto_alerta": list(alert_point),
+                "o2_restante_antes": round(oxygen_at_alert, 2),
+                "o2_restante": remaining,
+                "supervivencia": remaining >= self._minimum_reserve,
+                **evacuation,
+            }
         except (ValueError, IndexError, KeyError):
             return None

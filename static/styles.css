@@ -78,17 +78,19 @@ h1, h2, h3, p { margin: 0; }
 .point-item { min-height: 26px; display: flex; align-items: center; font-size: 10px; }
 .point-item code { margin-left: auto; color: #c9c9bd; font: 9px "DM Mono", monospace; }
 .point-item .point-symbol { width: 7px; height: 7px; margin: 0 8px 0 2px; }
+.point-delete { background: transparent; border: none; color: var(--dim); cursor: pointer; margin-left: 6px; padding: 2px 4px; font-size: 11px; line-height: 1; border-radius: 3px; transition: all .15s ease; }
+.point-delete:hover { color: #ff6b6b; background: rgba(255, 107, 107, 0.15); }
 .empty-points, .empty-segments { padding: 6px 0 2px; color: var(--dim); font-size: 9px; }
 .button-row { display: flex; gap: 7px; margin: 8px 0 10px; }
 .button { border: 1px solid transparent; border-radius: 6px; cursor: pointer; transition: .15s ease; }
 .button:disabled { opacity: .55; cursor: wait; }
 .button-quiet { flex: 1; padding: 7px 6px; border-color: var(--line); background: transparent; color: var(--muted); font-size: 9px; }
 .button-quiet:hover { border-color: #6b7168; color: var(--text); }
-.storm-option { min-height: 50px; display: flex; align-items: center; gap: 8px; position: relative; padding: 7px; border: 1px solid #403a2e; border-radius: 6px; background: #211e18; cursor: pointer; }
-.storm-icon { font-size: 15px; color: var(--yellow); }
-.storm-option > span:nth-child(2) { flex: 1; }
-.storm-option b { font-size: 9px; }
-.storm-option small { font-size: 8px; }
+.storm-option, .optimize-option { min-height: 44px; display: flex; align-items: center; gap: 8px; position: relative; padding: 7px; border: 1px solid #403a2e; border-radius: 6px; background: #211e18; cursor: pointer; margin-bottom: 6px; }
+.storm-icon, .optimize-icon { font-size: 15px; color: var(--yellow); }
+.storm-option > span:nth-child(2), .optimize-option > span:nth-child(2) { flex: 1; }
+.storm-option b, .optimize-option b { font-size: 9px; }
+.storm-option small, .optimize-option small { font-size: 8px; color: var(--muted); display: block; }
 .button-primary { width: 100%; min-height: 38px; display: flex; align-items: center; justify-content: space-between; margin-top: 9px; padding: 0 12px; background: var(--orange); color: #20150f; font-size: 11px; font-weight: 700; }
 .button-primary:hover { background: #ffab7b; }
 .science-section { flex: 1; }
@@ -174,6 +176,14 @@ h1, h2, h3, p { margin: 0; }
 .segment-item { padding: 8px; border-left: 2px solid var(--orange); border-radius: 3px; background: #151714; }
 .segment-item b { display: block; font-size: 9px; font-weight: 600; }
 .segment-item small { display: block; margin-top: 4px; color: var(--muted); font: 8px "DM Mono", monospace; line-height: 1.5; }
+.evacuation-card { margin-top: 10px; padding: 10px; border: 1px solid #783e3c; border-radius: 6px; background: #261716; }
+.evacuation-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.evac-badge { font: 700 8px "DM Mono", monospace; color: #ff6e6e; letter-spacing: .5px; }
+.evac-status { padding: 2px 5px; border-radius: 3px; font: 700 7px "DM Mono", monospace; background: #3d1b1b; color: #ff9d9d; }
+.evacuation-card p { color: #d6b8b8; font-size: 9px; line-height: 1.4; margin-bottom: 6px; }
+.evac-metrics { display: flex; gap: 8px; font: 9px "DM Mono", monospace; color: #f5cfcf; flex-wrap: wrap; }
+.export-button { width: 100%; margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 10px; border-color: #554433; color: #e8d0b0; }
+.export-button:hover { border-color: var(--orange); color: var(--orange-bright); background: rgba(243, 146, 92, .1); }
 .science-detail { padding: 14px; }
 .science-detail h3 { margin-top: 8px; font-size: 13px; }
 .science-detail p { margin-top: 7px; color: #b5b8af; font-size: 10px; line-height: 1.6; }

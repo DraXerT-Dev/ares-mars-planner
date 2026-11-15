@@ -1,4 +1,5 @@
 import heapq
+import itertools
 import math
 
 from ares.domain.models import Coordinate, Terrain
@@ -96,3 +97,63 @@ def find_route_segment(
             )
             heapq.heappush(queue, (new_score + heuristic(neighbor), neighbor))
     return None
+
+
+def optimize_waypoint_order(
+    habitat: Coordinate,
+    waypoints: list[Coordinate],
+) -> list[Coordinate]:
+    """Reordena los waypoints para minimizar la distancia de travesía en circuito (TSP).
+
+    Para N <= 8 evalúa todas las permutaciones exactas por fuerza bruta.
+    Para N > 8 aplica una heurística voraz del vecino más cercano con refinamiento 2-opt.
+    """
+    n = len(waypoints)
+    if n <= 1:
+        return list(waypoints)
+
+    def dist(p1: Coordinate, p2: Coordinate) -> float:
+        return math.hypot(p1[0] - p2[0], p1[1] - p2[1])
+
+    if n <= 8:
+        best_order: tuple[int, ...] = tuple(range(n))
+        best_cost = float("inf")
+        for perm in itertools.permutations(range(n)):
+            cost = dist(habitat, waypoints[perm[0]])
+            for i in range(n - 1):
+                cost += dist(waypoints[perm[i]], waypoints[perm[i + 1]])
+            cost += dist(waypoints[perm[-1]], habitat)
+            first_dist = dist(habitat, waypoints[perm[0]])
+            best_first_dist = dist(habitat, waypoints[best_order[0]])
+            if cost < best_cost - 1e-6 or (abs(cost - best_cost) <= 1e-6 and first_dist < best_first_dist):
+                best_cost = cost
+                best_order = perm
+        return [waypoints[idx] for idx in best_order]
+
+    # Heurística greedy vecino más cercano para N > 8
+    unvisited = list(range(n))
+    current_pt = habitat
+    order = []
+    while unvisited:
+        nearest_idx = min(unvisited, key=lambda idx: dist(current_pt, waypoints[idx]))
+        order.append(nearest_idx)
+        unvisited.remove(nearest_idx)
+        current_pt = waypoints[nearest_idx]
+
+    # 2-opt básico para eliminar cruces
+    improved = True
+    while improved:
+        improved = False
+        for i in range(n - 1):
+            for j in range(i + 1, n):
+                p_prev = habitat if i == 0 else waypoints[order[i - 1]]
+                p_curr = waypoints[order[i]]
+                p_next = waypoints[order[j]]
+                p_after = habitat if j == n - 1 else waypoints[order[j + 1]]
+                current_dist = dist(p_prev, p_curr) + dist(p_next, p_after)
+                reversed_dist = dist(p_prev, p_next) + dist(p_curr, p_after)
+                if reversed_dist + 1e-6 < current_dist:
+                    order[i : j + 1] = reversed(order[i : j + 1])
+                    improved = True
+
+    return [waypoints[idx] for idx in order]
