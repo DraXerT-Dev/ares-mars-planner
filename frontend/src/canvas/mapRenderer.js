@@ -30,7 +30,7 @@ function drawPin(context, x, y, color, label) {
   context.fillText(label, x + 17, y + 3);
 }
 
-export function drawMap(context, canvas, image, terrain, route, stops, habitat, waypoints, layers, view, zoom) {
+export function drawMap(context, canvas, image, terrain, route, stops, habitat, waypoints, layers, view, zoom, orbit) {
   const rect = canvas.getBoundingClientRect();
   const ratio = window.devicePixelRatio || 1;
   const width = rect.width;
@@ -47,7 +47,7 @@ export function drawMap(context, canvas, image, terrain, route, stops, habitat, 
   context.fillRect(0, 0, width, height);
   if (!terrain) return;
   if (view === "3d") {
-    drawIsometric(context, terrain, route, stops, habitat, waypoints, layers, zoom, width, height);
+    drawIsometric(context, terrain, route, stops, habitat, waypoints, layers, zoom, width, height, orbit);
     return;
   }
 

@@ -32,6 +32,10 @@ El perfil, la conversión de coordenadas y los renderizadores 2D/3D son módulos
 independientes y admiten mapas rectangulares. `main.jsx` se limita a cargar datos,
 conectar los canvas y componer la pantalla.
 
+La cámara 3D mantiene rotación, inclinación y zoom como estado de presentación.
+La interacción orbital se realiza con Pointer Events para soportar ratón y entrada
+táctil sin afectar la selección científica, que permanece limitada a la vista 2D.
+
 ## Implementación única
 
 La implementación heredada de la raíz fue retirada después de validar equivalencia y

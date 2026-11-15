@@ -108,6 +108,9 @@ h1, h2, h3, p { margin: 0; }
 .icon-button:hover, .map-tools button:hover { color: white; border-color: #777c72; }
 .map-stage { height: min(57vw, 560px); min-height: 360px; position: relative; overflow: hidden; border: 1px solid #3c4038; border-radius: 7px; background: #171815; }
 #terrain-map { display: block; width: 100%; height: 100%; cursor: crosshair; }
+#terrain-map.orbit-enabled { cursor: grab; touch-action: none; }
+#terrain-map.orbit-enabled:active { cursor: grabbing; }
+.orbit-hint { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); padding: 6px 9px; border: 1px solid #ffffff20; border-radius: 4px; background: #11130fc9; color: #c9c7bd; font: 8px "DM Mono", monospace; letter-spacing: .5px; pointer-events: none; }
 .map-coordinates { position: absolute; left: 12px; top: 12px; padding: 6px 8px; border: 1px solid #ffffff26; border-radius: 4px; background: #11130fc9; color: #e5e1d6; font: 9px "DM Mono", monospace; letter-spacing: .4px; pointer-events: none; }
 .coordinate-cross { color: var(--orange); font-size: 14px; vertical-align: -1px; }
 .map-legend { position: absolute; bottom: 12px; left: 12px; display: flex; align-items: center; gap: 7px; padding: 7px 8px; border: 1px solid #ffffff20; border-radius: 4px; background: #11130fc9; color: #d6d4ca; font-size: 9px; pointer-events: none; }

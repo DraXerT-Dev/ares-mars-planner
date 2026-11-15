@@ -4,6 +4,7 @@ import "../../static/styles.css";
 import { getInitialData } from "./api/aresApi";
 import { eventToGridPoint } from "./canvas/coordinates";
 import { drawMap } from "./canvas/mapRenderer";
+import { DEFAULT_ORBIT } from "./canvas/isometricRenderer";
 import { drawProfile } from "./canvas/profileRenderer";
 import { LayerToggle, Metric, SectionTitle, Segment } from "./components/MissionUi";
 import { EMPTY_SEGMENTS, WALKING_SPEED_METERS_PER_MINUTE } from "./config/mission";
@@ -16,6 +17,9 @@ function App() {
   const [view, setView] = useState("2d");
   const [layers, setLayers] = useState({ image: true, elevation: false, radiation: false, geology: true });
   const [zoom, setZoom] = useState(1);
+  const [orbit, setOrbit] = useState(DEFAULT_ORBIT);
+  const orbitDragRef = useRef(null);
+  const orbitMovedRef = useRef(false);
   const {
     habitat, waypoints, mode, route, selectedStop, storm, busy, notice,
     setMode, setStorm, setNotice, resetMission, addScientificStop,
@@ -60,12 +64,45 @@ function App() {
     const canvas = mapCanvasRef.current;
     if (!canvas) return undefined;
     const context = canvas.getContext("2d");
-    const render = () => drawMap(context, canvas, image, terrain, route, stops, habitat, waypoints, layers, view, zoom);
+    const render = () => drawMap(context, canvas, image, terrain, route, stops, habitat, waypoints, layers, view, zoom, orbit);
     render();
     const observer = new ResizeObserver(render);
     observer.observe(canvas);
     return () => observer.disconnect();
-  }, [image, terrain, route, stops, habitat, waypoints, layers, view, zoom]);
+  }, [image, terrain, route, stops, habitat, waypoints, layers, view, zoom, orbit]);
+
+  function resetView() {
+    setZoom(1);
+    setOrbit(DEFAULT_ORBIT);
+  }
+
+  function startOrbit(event) {
+    if (view !== "3d") return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    orbitMovedRef.current = false;
+    orbitDragRef.current = { x: event.clientX, y: event.clientY, orbit };
+  }
+
+  function updateOrbit(event) {
+    const drag = orbitDragRef.current;
+    if (!drag || view !== "3d") return;
+    if (Math.abs(event.clientX - drag.x) + Math.abs(event.clientY - drag.y) > 3) orbitMovedRef.current = true;
+    const rotation = drag.orbit.rotation + (event.clientX - drag.x) * 0.008;
+    const tilt = Math.max(0.16, Math.min(0.72, drag.orbit.tilt + (event.clientY - drag.y) * 0.004));
+    setOrbit({ rotation, tilt });
+  }
+
+  function stopOrbit(event) {
+    if (!orbitDragRef.current) return;
+    orbitDragRef.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+  }
+
+  function handleMapWheel(event) {
+    if (view !== "3d") return;
+    event.preventDefault();
+    setZoom(value => Math.max(0.65, Math.min(2, value + (event.deltaY < 0 ? 0.1 : -0.1))));
+  }
 
   useEffect(() => {
     const canvas = profileCanvasRef.current;
@@ -85,6 +122,10 @@ function App() {
   function handleMapClick(event) {
     if (!terrain) return;
     if (view !== "2d") {
+      if (orbitMovedRef.current) {
+        orbitMovedRef.current = false;
+        return;
+      }
       setNotice("Selecciona o mueve puntos en la vista 2D.");
       return;
     }
@@ -198,15 +239,16 @@ function App() {
                   <button className={`view-button ${view === "2d" ? "active" : ""}`} onClick={() => setView("2d")}>2D</button>
                   <button className={`view-button ${view === "3d" ? "active" : ""}`} onClick={() => setView("3d")}>3D</button>
                 </div>
-                <button className="icon-button" onClick={() => setZoom(1)} title="Restablecer vista" aria-label="Restablecer vista">⟳</button>
+                <button className="icon-button" onClick={resetView} title="Restablecer vista" aria-label="Restablecer vista">⟳</button>
               </div>
             </div>
             <div className="map-stage">
-              <canvas ref={mapCanvasRef} id="terrain-map" onClick={handleMapClick} onMouseMove={handleMapMove} onMouseLeave={() => setTooltip(null)} aria-label="Mapa interactivo del terreno de Marte" />
+              <canvas ref={mapCanvasRef} id="terrain-map" className={view === "3d" ? "orbit-enabled" : ""} onClick={handleMapClick} onMouseMove={handleMapMove} onMouseLeave={() => setTooltip(null)} onPointerDown={startOrbit} onPointerMove={updateOrbit} onPointerUp={stopOrbit} onPointerCancel={stopOrbit} onWheel={handleMapWheel} onDoubleClick={resetView} aria-label="Mapa interactivo del terreno de Marte" />
               <div className="map-coordinates"><span className="coordinate-cross">⌖</span> {cursor}</div>
               <div className="map-legend"><span className="legend-line" /> Ruta calculada <span className="legend-pin" /> Punto científico</div>
               <div className="map-tools"><button onClick={() => setZoom(value => Math.min(1.7, value + 0.15))} aria-label="Acercar">+</button><button onClick={() => setZoom(value => Math.max(0.75, value - 0.15))} aria-label="Alejar">−</button></div>
               <div className="north-mark"><span>N</span><b>↑</b></div>
+              {view === "3d" && <div className="orbit-hint">ARRASTRA PARA ORBITAR · RUEDA PARA ZOOM · DOBLE CLIC PARA REINICIAR</div>}
               {loading && <div className="map-loading"><span className="loader" /><span>Cargando datos del terreno</span></div>}
               {tooltip && <div className="map-tooltip" style={{ left: tooltip.x, top: tooltip.y }}>{tooltip.text}</div>}
             </div>

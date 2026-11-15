@@ -1,7 +1,9 @@
 import { getGridDimensions } from "./coordinates";
 
 
-export function drawIsometric(context, terrain, route, stops, habitat, waypoints, layers, zoom, width, height) {
+export const DEFAULT_ORBIT = Object.freeze({ rotation: Math.PI / 4, tilt: 0.46 });
+
+export function drawIsometric(context, terrain, route, stops, habitat, waypoints, layers, zoom, width, height, orbit = DEFAULT_ORBIT) {
   const step = 5;
   const { rows, columns } = getGridDimensions(terrain);
   const background = context.createLinearGradient(0, 0, 0, height);
@@ -11,15 +13,22 @@ export function drawIsometric(context, terrain, route, stops, habitat, waypoints
   context.fillRect(0, 0, width, height);
 
   const range = terrain.elevationRange;
+  const angle = orbit.rotation ?? DEFAULT_ORBIT.rotation;
+  const tilt = orbit.tilt ?? DEFAULT_ORBIT.tilt;
+  const cosine = Math.cos(angle);
+  const sine = Math.sin(angle);
   const project = (row, col) => {
     const elevation = terrain.elevacion[row][col];
     const normalized = (elevation - range[0]) / (range[1] - range[0] || 1);
-    const unitX = Math.min(width / 470, height / 350) * zoom;
-    const unitY = unitX * 0.46;
-    const z = normalized * unitX * 65;
+    const unitX = Math.min(width / 470, height / 350) * zoom * Math.SQRT2;
+    const centeredX = col - (columns - 1) / 2;
+    const centeredY = row - (rows - 1) / 2;
+    const rotatedX = centeredX * cosine - centeredY * sine;
+    const rotatedY = centeredX * sine + centeredY * cosine;
+    const z = normalized * (unitX / Math.SQRT2) * 65;
     return [
-      width * 0.5 + (col - row) * unitX,
-      height * 0.43 + (col + row - (rows + columns) / 2) * unitY - z
+      width * 0.5 + rotatedX * unitX,
+      height * 0.48 + rotatedY * unitX * tilt - z
     ];
   };
   const terrainColor = value => `hsl(${18 + value * 13}, 28%, ${24 + value * 22}%)`;
