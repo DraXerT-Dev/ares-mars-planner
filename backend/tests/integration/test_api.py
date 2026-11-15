@@ -1,0 +1,52 @@
+from fastapi.testclient import TestClient
+
+from ares.main import app
+
+
+def test_health_and_reference_data():
+    with TestClient(app) as client:
+        assert client.get("/api/health").json() == {"status": "ok"}
+        stops = client.get("/api/paradas")
+        assert stops.status_code == 200
+        assert len(stops.json()) == 3
+
+
+def test_terrain_contract():
+    with TestClient(app) as client:
+        response = client.get("/api/terreno")
+        assert response.status_code == 200
+        terrain = response.json()
+        assert terrain["width"] == terrain["height"] == 200
+        assert len(terrain["elevacion"]) == 200
+        assert len(terrain["pendiente"]) == 200
+        assert len(terrain["radiacion_proxy"]) == 200
+        assert len(terrain["intransitable"]) == 200
+
+
+def test_plan_route_and_evacuation_contracts():
+    with TestClient(app) as client:
+        route = client.post(
+            "/api/calcular-ruta",
+            json={"habitat": [55, 130], "waypoints": [[72, 112]], "tormenta_solar": False},
+        )
+        assert route.status_code == 200
+        plan = route.json()
+        assert plan["estado"] == "MISION_APROBADA"
+        assert plan["viable"] is True
+        assert len(plan["tramos"]) == 2
+
+        evacuation = client.post(
+            "/api/calcular-evacuacion",
+            json={"punto_alerta": [72, 112], "habitat": [55, 130], "o2_restante": 90},
+        )
+        assert evacuation.status_code == 200
+        assert evacuation.json()["ruta"]
+
+
+def test_out_of_bounds_coordinates_are_rejected():
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/calcular-ruta",
+            json={"habitat": [-1, 0], "waypoints": [[72, 112]], "tormenta_solar": False},
+        )
+        assert response.status_code == 400

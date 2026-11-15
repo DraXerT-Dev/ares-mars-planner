@@ -1,0 +1,31 @@
+# Arquitectura de ARES
+
+ARES utiliza un monolito modular: React se encarga de la interacción y visualización;
+FastAPI expone los casos de uso; el dominio Python conserva las reglas y algoritmos.
+
+## Backend
+
+- `api/`: transporte HTTP, validación de solicitudes y dependencias.
+- `services/`: coordinación de casos de uso.
+- `domain/`: A*, consumo y planificación sin dependencias de FastAPI.
+- `infrastructure/`: lectura y procesamiento de imágenes.
+- `config.py`: rutas y parámetros de ejecución.
+
+El estado del terreno pertenece a `TerrainService` y se crea durante el lifespan de
+FastAPI. No existe un global de módulo mutable en la aplicación nueva.
+
+## Frontend
+
+- `api/`: comunicación HTTP.
+- `components/`: componentes visuales reutilizables.
+- `config/`: valores de presentación y simulación consumidos por la interfaz.
+- `main.jsx`: composición temporal de la pantalla y renderizado canvas.
+
+Los renderizadores canvas se extraerán en la siguiente fase de refactorización; esta
+primera migración evita alterar sus resultados visuales.
+
+## Implementación única
+
+La implementación heredada de la raíz fue retirada después de validar equivalencia y
+contratos HTTP. `backend/src/ares` es el único origen de verdad del backend. Las pruebas
+de regresión conservan las métricas representativas de la implementación validada.
