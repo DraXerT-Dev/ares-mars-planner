@@ -24,6 +24,7 @@ paradas para mantener acotado el coste del planificador.
 - `api/`: comunicación HTTP.
 - `components/`: componentes visuales reutilizables.
 - `canvas/`: conversión de coordenadas y renderizadores independientes del perfil.
+- `hooks/`: estado y acciones del planificador separados de la composición visual.
 - `config/`: valores de presentación y simulación consumidos por la interfaz.
 - `main.jsx`: composición temporal de la pantalla y renderizado canvas.
 

@@ -1,11 +1,12 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "../../static/styles.css";
-import { getInitialData, planMission } from "./api/aresApi";
+import { getInitialData } from "./api/aresApi";
 import { eventToGridPoint, getGridDimensions } from "./canvas/coordinates";
 import { drawProfile } from "./canvas/profileRenderer";
 import { LayerToggle, Metric, SectionTitle, Segment } from "./components/MissionUi";
-import { EMPTY_SEGMENTS, INITIAL_HABITAT, MAX_WAYPOINTS, WALKING_SPEED_METERS_PER_MINUTE } from "./config/mission";
+import { EMPTY_SEGMENTS, WALKING_SPEED_METERS_PER_MINUTE } from "./config/mission";
+import { useMissionPlanner } from "./hooks/useMissionPlanner";
 
 function gridToScreen(point, geometry, terrain) {
   const { rows, columns } = getGridDimensions(terrain);
@@ -228,17 +229,14 @@ function App() {
   const [terrain, setTerrain] = useState(null);
   const [stops, setStops] = useState([]);
   const [image, setImage] = useState(null);
-  const [habitat, setHabitat] = useState(INITIAL_HABITAT);
-  const [waypoints, setWaypoints] = useState([]);
-  const [mode, setMode] = useState("habitat");
   const [view, setView] = useState("2d");
-  const [route, setRoute] = useState(null);
-  const [selectedStop, setSelectedStop] = useState(null);
-  const [storm, setStorm] = useState(false);
   const [layers, setLayers] = useState({ image: true, elevation: false, radiation: false, geology: true });
   const [zoom, setZoom] = useState(1);
-  const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState("");
+  const {
+    habitat, waypoints, mode, route, selectedStop, storm, busy, notice,
+    setMode, setStorm, setNotice, resetMission, addScientificStop,
+    selectMapPoint, undoWaypoint, calculateRoute
+  } = useMissionPlanner();
   const [cursor, setCursor] = useState("RETÍCULA LOCAL · DEMO");
   const [tooltip, setTooltip] = useState(null);
   const [profileRange, setProfileRange] = useState(null);
@@ -275,12 +273,6 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (!notice) return undefined;
-    const timer = window.setTimeout(() => setNotice(""), 3000);
-    return () => window.clearTimeout(timer);
-  }, [notice]);
-
-  useEffect(() => {
     const canvas = mapCanvasRef.current;
     if (!canvas) return undefined;
     const context = canvas.getContext("2d");
@@ -302,27 +294,8 @@ function App() {
     return () => observer.disconnect();
   }, [terrain, route]);
 
-  const clearRoute = useCallback(() => setRoute(null), []);
-
   function setLayer(name, checked) {
     setLayers(current => ({ ...current, [name]: checked }));
-  }
-
-  function resetMission() {
-    setWaypoints([]);
-    setSelectedStop(null);
-    clearRoute();
-  }
-
-  function addStop(stop) {
-    if (waypoints.length >= MAX_WAYPOINTS) {
-      setNotice(`La misión admite un máximo de ${MAX_WAYPOINTS} paradas.`);
-      return;
-    }
-    setMode("waypoint");
-    setWaypoints(current => [...current, [...stop.posicion]]);
-    setSelectedStop(stop);
-    clearRoute();
   }
 
   function handleMapClick(event) {
@@ -334,13 +307,7 @@ function App() {
     const selection = eventToGridPoint(event, terrain, zoom);
     if (!selection) return;
     const { point } = selection;
-    if (mode === "habitat") setHabitat(point);
-    else if (waypoints.length >= MAX_WAYPOINTS) {
-      setNotice(`La misión admite un máximo de ${MAX_WAYPOINTS} paradas.`);
-      return;
-    } else setWaypoints(current => [...current, point]);
-    setSelectedStop(null);
-    clearRoute();
+    selectMapPoint(point);
   }
 
   function handleMapMove(event) {
@@ -359,22 +326,6 @@ function App() {
       x: Math.min(rect.width - 220, x + 12),
       y: Math.min(rect.height - 52, y + 10)
     });
-  }
-
-  async function calculateRoute() {
-    if (!waypoints.length) {
-      setNotice("Añade al menos una parada para calcular la travesía.");
-      return;
-    }
-    setBusy(true);
-    try {
-      const data = await planMission({ habitat, waypoints, tormenta_solar: storm });
-      setRoute(data);
-    } catch (error) {
-      setNotice(error.message || "No se pudo conectar con el planificador.");
-    } finally {
-      setBusy(false);
-    }
   }
 
   const totals = (route?.tramos || []).reduce((result, segment) => ({
@@ -426,7 +377,7 @@ function App() {
               )) : <div className="empty-points">Aún no hay paradas añadidas.</div>}
             </div>
             <div className="button-row">
-              <button className="button button-quiet" onClick={() => { setWaypoints(current => current.slice(0, -1)); clearRoute(); }}>Deshacer parada</button>
+              <button className="button button-quiet" onClick={undoWaypoint}>Deshacer parada</button>
               <button className="button button-quiet" onClick={resetMission}>Limpiar</button>
             </div>
             <label className="storm-option">
@@ -443,7 +394,7 @@ function App() {
             <SectionTitle number="03">OBJETIVOS CIENTÍFICOS</SectionTitle>
             <div className="science-list" id="science-list">
               {loading ? <div className="loading-note">Cargando puntos de interés…</div> : stops.map((stop, index) => (
-                <button className="science-stop" key={stop.id} onClick={() => addStop(stop)}>
+                <button className="science-stop" key={stop.id} onClick={() => addScientificStop(stop)}>
                   <span className="stop-number">{String(index + 1).padStart(2, "0")}</span>
                   <span className="stop-copy"><b>{stop.nombre}</b><small>{stop.tipo} · ubicación ilustrativa</small></span>
                   <span className="stop-arrow">›</span>
