@@ -23,11 +23,13 @@ paradas para mantener acotado el coste del planificador.
 
 - `api/`: comunicación HTTP.
 - `components/`: componentes visuales reutilizables.
+- `canvas/`: conversión de coordenadas y renderizadores independientes del perfil.
 - `config/`: valores de presentación y simulación consumidos por la interfaz.
 - `main.jsx`: composición temporal de la pantalla y renderizado canvas.
 
-Los renderizadores canvas se extraerán en la siguiente fase de refactorización; esta
-primera migración evita alterar sus resultados visuales.
+El perfil y la conversión de coordenadas ya son módulos independientes y admiten mapas
+rectangulares. El render principal 2D/3D permanece junto a la pantalla hasta completar
+su separación con pruebas visuales.
 
 ## Implementación única
 

@@ -2,15 +2,16 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "../../static/styles.css";
 import { getInitialData, planMission } from "./api/aresApi";
+import { eventToGridPoint, getGridDimensions } from "./canvas/coordinates";
+import { drawProfile } from "./canvas/profileRenderer";
 import { LayerToggle, Metric, SectionTitle, Segment } from "./components/MissionUi";
-import { DEFAULT_GRID_SIZE, EMPTY_SEGMENTS, INITIAL_HABITAT, MAX_WAYPOINTS, WALKING_SPEED_METERS_PER_MINUTE } from "./config/mission";
+import { EMPTY_SEGMENTS, INITIAL_HABITAT, MAX_WAYPOINTS, WALKING_SPEED_METERS_PER_MINUTE } from "./config/mission";
 
-let GRID_SIZE = DEFAULT_GRID_SIZE;
-
-function gridToScreen(point, geometry) {
+function gridToScreen(point, geometry, terrain) {
+  const { rows, columns } = getGridDimensions(terrain);
   return [
-    geometry.left + (point[1] / (GRID_SIZE - 1)) * geometry.size,
-    geometry.top + (point[0] / (GRID_SIZE - 1)) * geometry.size
+    geometry.left + (point[1] / (columns - 1)) * geometry.size,
+    geometry.top + (point[0] / (rows - 1)) * geometry.size
   ];
 }
 
@@ -36,6 +37,7 @@ function drawPin(context, x, y, color, label) {
 
 function drawIsometric(context, terrain, route, stops, habitat, waypoints, layers, zoom, width, height) {
   const step = 5;
+  const { rows, columns } = getGridDimensions(terrain);
   const background = context.createLinearGradient(0, 0, 0, height);
   background.addColorStop(0, "#272722");
   background.addColorStop(1, "#171815");
@@ -51,13 +53,13 @@ function drawIsometric(context, terrain, route, stops, habitat, waypoints, layer
     const z = normalized * unitX * 65;
     return [
       width * 0.5 + (col - row) * unitX,
-      height * 0.43 + (col + row - GRID_SIZE) * unitY - z
+      height * 0.43 + (col + row - (rows + columns) / 2) * unitY - z
     ];
   };
   const terrainColor = value => `hsl(${18 + value * 13}, 28%, ${24 + value * 22}%)`;
 
-  for (let row = 0; row < GRID_SIZE - step; row += step) {
-    for (let col = 0; col < GRID_SIZE - step; col += step) {
+  for (let row = 0; row < rows - step; row += step) {
+    for (let col = 0; col < columns - step; col += step) {
       const corners = [
         project(row, col),
         project(row, col + step),
@@ -147,6 +149,7 @@ function drawMap(context, canvas, image, terrain, route, stops, habitat, waypoin
   }
 
   const size = Math.min(width, height) * zoom;
+  const { rows, columns } = getGridDimensions(terrain);
   const geometry = { size, left: (width - size) / 2, top: (height - size) / 2 };
   context.save();
   context.beginPath();
@@ -162,9 +165,10 @@ function drawMap(context, canvas, image, terrain, route, stops, habitat, waypoin
   }
 
   if (layers.elevation || layers.radiation) {
-    const cellSize = size / GRID_SIZE;
-    for (let row = 0; row < GRID_SIZE; row++) {
-      for (let col = 0; col < GRID_SIZE; col++) {
+    const cellWidth = size / columns;
+    const cellHeight = size / rows;
+    for (let row = 0; row < rows; row++) {
+      for (let col = 0; col < columns; col++) {
         if (layers.elevation) {
           const slope = terrain.pendiente[row][col];
           context.fillStyle = slope > 25
@@ -172,16 +176,16 @@ function drawMap(context, canvas, image, terrain, route, stops, habitat, waypoin
             : slope > 12
               ? "rgba(236, 190, 96, .31)"
               : "rgba(114, 190, 145, .19)";
-          context.fillRect(geometry.left + col * cellSize, geometry.top + row * cellSize, cellSize + 0.4, cellSize + 0.4);
+          context.fillRect(geometry.left + col * cellWidth, geometry.top + row * cellHeight, cellWidth + 0.4, cellHeight + 0.4);
           if (terrain.intransitable[row][col]) {
             context.fillStyle = "rgba(29, 24, 21, .53)";
-            context.fillRect(geometry.left + col * cellSize, geometry.top + row * cellSize, cellSize + 0.4, cellSize + 0.4);
+            context.fillRect(geometry.left + col * cellWidth, geometry.top + row * cellHeight, cellWidth + 0.4, cellHeight + 0.4);
           }
         }
         if (layers.radiation) {
           const value = terrain.radiacion_proxy[row][col];
           context.fillStyle = `rgba(218, ${Math.round(104 + 80 * (1 - value))}, 78, ${0.08 + value * 0.28})`;
-          context.fillRect(geometry.left + col * cellSize, geometry.top + row * cellSize, cellSize + 0.4, cellSize + 0.4);
+          context.fillRect(geometry.left + col * cellWidth, geometry.top + row * cellHeight, cellWidth + 0.4, cellHeight + 0.4);
         }
       }
     }
@@ -191,7 +195,7 @@ function drawMap(context, canvas, image, terrain, route, stops, habitat, waypoin
     if (points.length < 2) return;
     context.beginPath();
     points.forEach((point, index) => {
-      const [x, y] = gridToScreen(point, geometry);
+      const [x, y] = gridToScreen(point, geometry, terrain);
       if (index) context.lineTo(x, y);
       else context.moveTo(x, y);
     });
@@ -209,7 +213,7 @@ function drawMap(context, canvas, image, terrain, route, stops, habitat, waypoin
   else if (waypoints.length) drawPath([habitat, ...waypoints]);
 
   const drawMarker = (point, color, label) => {
-    const [x, y] = gridToScreen(point, geometry);
+    const [x, y] = gridToScreen(point, geometry, terrain);
     drawPin(context, x, y, color, label);
   };
   if (layers.geology) stops.forEach((stop, index) =>
@@ -218,77 +222,6 @@ function drawMap(context, canvas, image, terrain, route, stops, habitat, waypoin
   waypoints.forEach((point, index) => drawMarker(point, "#edcc75", `PARADA ${index + 1}`));
   drawMarker(habitat, "#92d8d1", "BASE EVA");
   context.restore();
-}
-
-function drawProfile(context, canvas, terrain, route) {
-  const rect = canvas.getBoundingClientRect();
-  const ratio = window.devicePixelRatio || 1;
-  const width = rect.width;
-  const height = rect.height;
-  const pixelWidth = Math.max(1, Math.round(width * ratio));
-  const pixelHeight = Math.max(1, Math.round(height * ratio));
-  if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
-    canvas.width = pixelWidth;
-    canvas.height = pixelHeight;
-  }
-  context.setTransform(ratio, 0, 0, ratio, 0, 0);
-  context.clearRect(0, 0, width, height);
-  if (!terrain || !route?.tramos?.length) return null;
-
-  const points = [];
-  route.tramos.forEach(segment => (segment.ruta || []).forEach(point => {
-    const previous = points[points.length - 1];
-    if (!previous || previous[0] !== point[0] || previous[1] !== point[1]) points.push(point);
-  }));
-  if (points.length < 2) return null;
-
-  const values = points.map(([row, col]) => terrain.elevacion[row][col]);
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const padding = { left: 37, right: 12, top: 12, bottom: 20 };
-  const chartWidth = Math.max(1, width - padding.left - padding.right);
-  const chartHeight = Math.max(1, height - padding.top - padding.bottom);
-  context.strokeStyle = "rgba(221, 218, 204, .13)";
-  context.fillStyle = "#8b8e84";
-  context.font = "8px 'DM Mono', monospace";
-  for (let index = 0; index < 3; index++) {
-    const y = padding.top + chartHeight * index / 2;
-    context.beginPath();
-    context.setLineDash([2, 4]);
-    context.moveTo(padding.left, y);
-    context.lineTo(width - padding.right, y);
-    context.stroke();
-    context.setLineDash([]);
-    context.fillText(`${(max - (max - min) * index / 2).toFixed(0)} m`, 1, y + 3);
-  }
-  const coordinates = values.map((value, index) => [
-    padding.left + chartWidth * index / (values.length - 1),
-    padding.top + chartHeight * (1 - (value - min) / (max - min || 1))
-  ]);
-  const fill = context.createLinearGradient(0, padding.top, 0, height);
-  fill.addColorStop(0, "rgba(243, 146, 92, .35)");
-  fill.addColorStop(1, "rgba(243, 146, 92, 0)");
-  context.beginPath();
-  coordinates.forEach(([x, y], index) => index ? context.lineTo(x, y) : context.moveTo(x, y));
-  context.lineTo(coordinates.at(-1)[0], height - padding.bottom);
-  context.lineTo(coordinates[0][0], height - padding.bottom);
-  context.closePath();
-  context.fillStyle = fill;
-  context.fill();
-  context.beginPath();
-  coordinates.forEach(([x, y], index) => index ? context.lineTo(x, y) : context.moveTo(x, y));
-  context.strokeStyle = "#f5a474";
-  context.lineWidth = 2;
-  context.stroke();
-  coordinates.forEach(([x, y], index) => {
-    if (index === 0 || index === coordinates.length - 1 || index % Math.ceil(coordinates.length / 7) === 0) {
-      context.beginPath();
-      context.arc(x, y, 2.3, 0, Math.PI * 2);
-      context.fillStyle = "#f5d4bd";
-      context.fill();
-    }
-  });
-  return { min, max };
 }
 
 function App() {
@@ -318,7 +251,6 @@ function App() {
     async function loadData() {
       try {
         const { terrain: terrainData, stops: stopsData } = await getInitialData();
-        GRID_SIZE = terrainData.width || DEFAULT_GRID_SIZE;
         const values = terrainData.elevacion.flat();
         if (!active) return;
         terrainData.elevationRange = [Math.min(...values), Math.max(...values)];
@@ -399,17 +331,9 @@ function App() {
       setNotice("Selecciona o mueve puntos en la vista 2D.");
       return;
     }
-    const rect = event.currentTarget.getBoundingClientRect();
-    const size = Math.min(rect.width, rect.height) * zoom;
-    const left = (rect.width - size) / 2;
-    const top = (rect.height - size) / 2;
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
-    if (x < left || y < top || x > left + size || y > top + size) return;
-    const point = [
-      Math.max(1, Math.min(GRID_SIZE - 2, Math.round(((y - top) / size) * (GRID_SIZE - 1)))),
-      Math.max(1, Math.min(GRID_SIZE - 2, Math.round(((x - left) / size) * (GRID_SIZE - 1))))
-    ];
+    const selection = eventToGridPoint(event, terrain, zoom);
+    if (!selection) return;
+    const { point } = selection;
     if (mode === "habitat") setHabitat(point);
     else if (waypoints.length >= MAX_WAYPOINTS) {
       setNotice(`La misión admite un máximo de ${MAX_WAYPOINTS} paradas.`);
@@ -421,20 +345,12 @@ function App() {
 
   function handleMapMove(event) {
     if (!terrain || view !== "2d") return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const size = Math.min(rect.width, rect.height) * zoom;
-    const left = (rect.width - size) / 2;
-    const top = (rect.height - size) / 2;
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
-    if (x < left || y < top || x > left + size || y > top + size) {
+    const selection = eventToGridPoint(event, terrain, zoom);
+    if (!selection) {
       setTooltip(null);
       return;
     }
-    const point = [
-      Math.max(1, Math.min(GRID_SIZE - 2, Math.round(((y - top) / size) * (GRID_SIZE - 1)))),
-      Math.max(1, Math.min(GRID_SIZE - 2, Math.round(((x - left) / size) * (GRID_SIZE - 1))))
-    ];
+    const { point, rect, x, y } = selection;
     const slope = terrain.pendiente[point[0]][point[1]];
     const risk = terrain.radiacion_proxy[point[0]][point[1]];
     setCursor(`CELDA ${point[0]} · ${point[1]}`);
