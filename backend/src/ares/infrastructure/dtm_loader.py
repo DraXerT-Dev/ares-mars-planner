@@ -21,6 +21,7 @@ import numpy as np
 
 # Radio local esférico usado por el label (A=B=C=3396,19 km).
 _MARS_RADIUS_M = 3396190.0
+_SLOPE_CHUNK_ROWS = 256
 
 KeywordMap = dict[str, str]
 
@@ -283,12 +284,31 @@ def _load_cached(
     elevacion[~valido] = np.nan
 
     # Pendiente en grados a escala nativa: gradiente de Sobel (m/m) con el
-    # paso real en metros dado por MAP_SCALE.
+    # paso real en metros dado por MAP_SCALE. Una fila de solapamiento conserva
+    # el vecindario Sobel 3x3 entre bloques sin crear arreglos temporales grandes.
     latitudes = lat_max - np.arange(fila0, fila1, dtype=np.float32) * np.float32(lat_step_deg)
     x_scale = escala_m_px * np.cos(np.radians(latitudes))
-    gx = cv2.Sobel(elevacion, cv2.CV_32F, 1, 0, ksize=3) / (8.0 * x_scale[:, None])
-    gy = cv2.Sobel(elevacion, cv2.CV_32F, 0, 1, ksize=3) / (8.0 * escala_m_px)
-    pendiente = np.degrees(np.arctan(np.hypot(gx, gy))).astype(np.float32)
+    pendiente = np.empty_like(elevacion)
+    for inicio in range(0, elevacion.shape[0], _SLOPE_CHUNK_ROWS):
+        fin = min(inicio + _SLOPE_CHUNK_ROWS, elevacion.shape[0])
+        fuente_inicio = max(inicio - 1, 0)
+        fuente_fin = min(fin + 1, elevacion.shape[0])
+        fuente = elevacion[fuente_inicio:fuente_fin]
+
+        gx = cv2.Sobel(fuente, cv2.CV_32F, 1, 0, ksize=3)
+        gy = cv2.Sobel(fuente, cv2.CV_32F, 0, 1, ksize=3)
+        inicio_local = inicio - fuente_inicio
+        fin_local = inicio_local + fin - inicio
+        gx = gx[inicio_local:fin_local]
+        gy = gy[inicio_local:fin_local]
+
+        gx /= 8.0 * x_scale[inicio:fin, None]
+        gy /= 8.0 * escala_m_px
+        np.hypot(gx, gy, out=gx)
+        np.arctan(gx, out=gx)
+        np.degrees(gx, out=gx)
+        pendiente[inicio:fin] = gx
+
     pendiente[~valido] = np.nan
 
     if region is not None:

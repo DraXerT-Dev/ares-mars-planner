@@ -1,5 +1,6 @@
 """Pruebas del lector de DTMs HiRISE PDS3 con un producto sintético."""
 
+import cv2
 import numpy as np
 import pytest
 
@@ -85,6 +86,24 @@ def test_carga_elevacion_y_pendiente(tmp_path):
     assert np.allclose(interior, pendiente_teorica, atol=0.5)
     assert dtm.elevacion[0, 15] == pytest.approx(rampa[0, 15])
     assert dtm.elevacion[39, 15] == pytest.approx(rampa[39, 15])
+
+
+def test_pendiente_por_bloques_coincide_con_sobel_completo(tmp_path):
+    lineas, muestras = 520, 512
+    y, x = np.mgrid[:lineas, :muestras].astype(np.float32)
+    elevacion = 0.3 * y + 5.0 * np.sin(x / 8.0) + 2.0 * np.cos(y / 11.0)
+    ruta = tmp_path / "DTEEC_BLOQUES.IMG"
+    _escribir_dtm_sintetico(ruta, elevacion)
+
+    dtm = load_hirise_dtm(ruta)
+    lat_step_deg = np.degrees(dtm.escala_m_px / 3396190.0)
+    latitudes = dtm.lat_max - np.arange(dtm.lineas, dtype=np.float32) * np.float32(lat_step_deg)
+    x_scale = dtm.escala_m_px * np.cos(np.radians(latitudes))
+    gx = cv2.Sobel(dtm.elevacion, cv2.CV_32F, 1, 0, ksize=3) / (8.0 * x_scale[:, None])
+    gy = cv2.Sobel(dtm.elevacion, cv2.CV_32F, 0, 1, ksize=3) / (8.0 * dtm.escala_m_px)
+    pendiente_completa = np.degrees(np.arctan(np.hypot(gx, gy))).astype(np.float32)
+
+    assert np.allclose(dtm.pendiente_deg, pendiente_completa, atol=1e-5)
 
 
 def test_georreferencia_esquinas(tmp_path):
