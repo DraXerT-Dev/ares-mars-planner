@@ -1,11 +1,13 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+
+from ares.config import settings
 
 Coordinate = tuple[int, int]
 
 
 class RouteRequest(BaseModel):
     habitat: Coordinate
-    waypoints: list[Coordinate]
+    waypoints: list[Coordinate] = Field(min_length=1, max_length=settings.max_waypoints)
     tormenta_solar: bool = False
 
 

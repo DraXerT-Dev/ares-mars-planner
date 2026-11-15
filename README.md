@@ -25,7 +25,7 @@ npm.cmd run dev
 Abre <http://127.0.0.1:5173>. Vite reenvía `/api` y `/assets` a FastAPI en el
 puerto 8000. Selecciona **Parada** y haz clic en el mapa, o añade un objetivo
 científico; luego pulsa **Calcular travesía**. La selección de puntos se hace en
-2D y **2D/3D** cambia la visualización.
+2D y **2D/3D** cambia la visualización. Cada misión admite entre 1 y 20 paradas.
 
 ## Compilar para producción
 

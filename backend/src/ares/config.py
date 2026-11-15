@@ -11,6 +11,7 @@ class Settings:
     grid_height: int = 200
     resolution_m: float = 20.0
     minimum_oxygen_reserve_pct: float = 15.0
+    max_waypoints: int = 20
     cors_origins: tuple[str, ...] = ("*",)
 
     @property

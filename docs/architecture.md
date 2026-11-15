@@ -14,6 +14,11 @@ FastAPI expone los casos de uso; el dominio Python conserva las reglas y algorit
 El estado del terreno pertenece a `TerrainService` y se crea durante el lifespan de
 FastAPI. No existe un global de módulo mutable en la aplicación nueva.
 
+El dominio conserva el estado autoritativo de la misión. La capa de servicio solamente
+convierte una misión completada en aprobada o en aborto por reserva crítica; nunca puede
+convertir un aborto de seguridad en aprobación. Las solicitudes admiten entre 1 y 20
+paradas para mantener acotado el coste del planificador.
+
 ## Frontend
 
 - `api/`: comunicación HTTP.

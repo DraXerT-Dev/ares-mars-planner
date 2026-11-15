@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import "../../static/styles.css";
 import { getInitialData, planMission } from "./api/aresApi";
 import { LayerToggle, Metric, SectionTitle, Segment } from "./components/MissionUi";
-import { DEFAULT_GRID_SIZE, EMPTY_SEGMENTS, INITIAL_HABITAT, WALKING_SPEED_METERS_PER_MINUTE } from "./config/mission";
+import { DEFAULT_GRID_SIZE, EMPTY_SEGMENTS, INITIAL_HABITAT, MAX_WAYPOINTS, WALKING_SPEED_METERS_PER_MINUTE } from "./config/mission";
 
 let GRID_SIZE = DEFAULT_GRID_SIZE;
 
@@ -383,6 +383,10 @@ function App() {
   }
 
   function addStop(stop) {
+    if (waypoints.length >= MAX_WAYPOINTS) {
+      setNotice(`La misión admite un máximo de ${MAX_WAYPOINTS} paradas.`);
+      return;
+    }
     setMode("waypoint");
     setWaypoints(current => [...current, [...stop.posicion]]);
     setSelectedStop(stop);
@@ -407,7 +411,10 @@ function App() {
       Math.max(1, Math.min(GRID_SIZE - 2, Math.round(((x - left) / size) * (GRID_SIZE - 1))))
     ];
     if (mode === "habitat") setHabitat(point);
-    else setWaypoints(current => [...current, point]);
+    else if (waypoints.length >= MAX_WAYPOINTS) {
+      setNotice(`La misión admite un máximo de ${MAX_WAYPOINTS} paradas.`);
+      return;
+    } else setWaypoints(current => [...current, point]);
     setSelectedStop(null);
     clearRoute();
   }

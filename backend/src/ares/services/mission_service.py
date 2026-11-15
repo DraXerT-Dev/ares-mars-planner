@@ -1,5 +1,6 @@
 from ares.config import Settings
 from ares.domain.mission import plan_eva_mission
+from ares.domain.models import MissionStatus
 from ares.domain.routing import find_route_segment
 from ares.services.terrain_service import TerrainService
 
@@ -16,10 +17,13 @@ class MissionService:
             self._terrain_service.terrain, safe_habitat, safe_waypoints, solar_storm
         )
 
-        # Compatibility policy retained from the original API. Domain-state corrections
-        # are intentionally deferred to the next, behavior-changing phase.
+        domain_status = result.get("estado")
         final_oxygen = result.get("o2_final_pct", 0.0)
-        if isinstance(final_oxygen, (int, float)) and final_oxygen < self._minimum_reserve:
+        if domain_status != MissionStatus.COMPLETED:
+            result["viable"] = False
+            if domain_status == MissionStatus.ABORTED_FOR_SAFETY:
+                result.setdefault("alerta", "Misión abortada por una condición de seguridad.")
+        elif isinstance(final_oxygen, (int, float)) and final_oxygen < self._minimum_reserve:
             result["viable"] = False
             result["estado"] = "ABORTAR_RESERVA_O2_CRITICA"
             result["alerta"] = (

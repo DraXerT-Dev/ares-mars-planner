@@ -50,3 +50,33 @@ def test_out_of_bounds_coordinates_are_rejected():
             json={"habitat": [-1, 0], "waypoints": [[72, 112]], "tormenta_solar": False},
         )
         assert response.status_code == 400
+
+
+def test_storm_aborts_instead_of_approving_mission():
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/calcular-ruta",
+            json={"habitat": [55, 130], "waypoints": [[72, 112]], "tormenta_solar": True},
+        )
+        assert response.status_code == 200
+        plan = response.json()
+        assert plan["estado"] == "ABORTADA_POR_SEGURIDAD"
+        assert plan["viable"] is False
+
+
+def test_mission_requires_between_one_and_twenty_waypoints():
+    with TestClient(app) as client:
+        empty = client.post(
+            "/api/calcular-ruta",
+            json={"habitat": [55, 130], "waypoints": [], "tormenta_solar": False},
+        )
+        excessive = client.post(
+            "/api/calcular-ruta",
+            json={
+                "habitat": [55, 130],
+                "waypoints": [[72, 112] for _ in range(21)],
+                "tormenta_solar": False,
+            },
+        )
+        assert empty.status_code == 422
+        assert excessive.status_code == 422
