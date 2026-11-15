@@ -237,7 +237,7 @@ function App() {
             <div className="mission-message">{route ? (isViable ? "Ruta calculada dentro de las restricciones configuradas del modelo demostrativo." : route.alerta || "El modelo no considera viable esta travesía. Revisa las paradas o el escenario.") : "Configura la base y al menos una parada científica para planificar la travesía."}</div>
             <div className="metric-list">
               <Metric id="metric-distance" icon="↔" color="orange" label="Distancia total">{distanceText}</Metric>
-              <Metric id="metric-time" icon="◷" color="cyan" label="Tiempo estimado">{route ? `${Math.max(1, Math.round(totals.distance / WALKING_SPEED_METERS_PER_MINUTE))} min*` : "—"}</Metric>
+              <Metric id="metric-time" icon="◷" color="cyan" label="Tiempo estimado">{route ? `${Math.round(totals.distance / WALKING_SPEED_METERS_PER_MINUTE)} min*` : "—"}</Metric>
               <Metric id="metric-o2" icon="⌁" color="yellow" label="Oxígeno restante*">{route ? `${Number(route.o2_final_pct || 0).toFixed(1)} %` : "—"}</Metric>
               <Metric id="metric-radiation" icon="◉" color="violet" label="Índice de radiación*">{route ? `${totals.radiation.toFixed(3)} índice*` : "—"}</Metric>
             </div>
