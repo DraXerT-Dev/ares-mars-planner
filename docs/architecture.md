@@ -28,9 +28,9 @@ paradas para mantener acotado el coste del planificador.
 - `config/`: valores de presentación y simulación consumidos por la interfaz.
 - `main.jsx`: composición temporal de la pantalla y renderizado canvas.
 
-El perfil, la conversión de coordenadas y el render isométrico 3D son módulos
-independientes y admiten mapas rectangulares. El render 2D permanece junto a la pantalla
-hasta completar su separación con pruebas visuales.
+El perfil, la conversión de coordenadas y los renderizadores 2D/3D son módulos
+independientes y admiten mapas rectangulares. `main.jsx` se limita a cargar datos,
+conectar los canvas y componer la pantalla.
 
 ## Implementación única
 
