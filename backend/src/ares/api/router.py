@@ -4,6 +4,8 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from ares.api.dependencies import get_mission_service, get_terrain_service
 from ares.api.schemas import EvacuationRequest, RouteRequest
+from ares.config import settings
+from ares.infrastructure.mars_data_loader import load_curiosity_route, load_rad_dose_observations
 from ares.services.mission_service import MissionService
 from ares.services.terrain_service import TerrainService
 
@@ -42,6 +44,33 @@ def terrain(service: TerrainDependency) -> dict:
 @router.get("/paradas")
 def science_stops() -> list[dict]:
     return SCIENCE_STOPS
+
+
+@router.get("/recorrido-curiosity")
+def curiosity_route(service: TerrainDependency) -> dict:
+    terrain = service.terrain
+    if "lat_min" not in terrain:
+        raise HTTPException(503, "El recorrido geográfico requiere el DTM HiRISE.")
+    try:
+        return load_curiosity_route(
+            settings.curiosity_waypoints_path,
+            lat_min=terrain["lat_min"],
+            lat_max=terrain["lat_max"],
+            lon_west=terrain["lon_oeste"],
+            lon_east=terrain["lon_este"],
+            rows=terrain["dem"].shape[0],
+            columns=terrain["dem"].shape[1],
+        )
+    except (FileNotFoundError, TypeError, ValueError) as error:
+        raise HTTPException(503, f"No se pudo cargar el recorrido Curiosity: {error}") from error
+
+
+@router.get("/observaciones-rad")
+def rad_observations() -> dict:
+    try:
+        return load_rad_dose_observations(settings.rad_data_dir)
+    except (FileNotFoundError, ValueError) as error:
+        raise HTTPException(503, f"No se pudieron cargar las mediciones RAD: {error}") from error
 
 
 @router.post("/calcular-ruta")

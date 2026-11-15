@@ -50,6 +50,7 @@ h1, h2, h3, p { margin: 0; }
 .icon-elevation { color: var(--green); background: #202e29; }
 .icon-radiation { color: var(--yellow); background: #302a1e; }
 .icon-geology { color: var(--cyan); background: #202b2a; }
+.icon-curiosity { color: #71d4cc; background: #1e302d; }
 .layer-copy { min-width: 0; flex: 1; }
 .layer-copy b, .storm-option b { display: block; font-size: 11px; font-weight: 600; }
 .layer-copy small, .storm-option small { display: block; margin-top: 3px; color: var(--muted); font-size: 9px; line-height: 1.4; }
@@ -115,6 +116,7 @@ h1, h2, h3, p { margin: 0; }
 .coordinate-cross { color: var(--orange); font-size: 14px; vertical-align: -1px; }
 .map-legend { position: absolute; bottom: 12px; left: 12px; display: flex; align-items: center; gap: 7px; padding: 7px 8px; border: 1px solid #ffffff20; border-radius: 4px; background: #11130fc9; color: #d6d4ca; font-size: 9px; pointer-events: none; }
 .legend-line { width: 17px; height: 2px; background: var(--orange-bright); }
+.legend-rover { width: 17px; height: 0; margin-left: 7px; border-top: 2px dashed #71d4cc; }
 .legend-pin { width: 8px; height: 8px; margin-left: 7px; border: 2px solid var(--yellow); border-radius: 50%; background: #171815; }
 .map-tools { position: absolute; right: 12px; top: 12px; display: grid; gap: 4px; }
 .map-tools button { font-size: 16px; background: #171a16de; }
@@ -170,6 +172,16 @@ h1, h2, h3, p { margin: 0; }
 .science-detail h3 { margin-top: 8px; font-size: 13px; }
 .science-detail p { margin-top: 7px; color: #b5b8af; font-size: 10px; line-height: 1.6; }
 .detail-source { display: block; margin-top: 11px; color: var(--dim); font: 8px "DM Mono", monospace; }
+.rad-card { padding: 14px; }
+.rad-card h3 { margin-top: 8px; font-size: 12px; }
+.rad-observations { display: grid; margin-top: 9px; }
+.rad-observation { display: grid; gap: 4px; padding: 7px 0; border-top: 1px solid var(--line-soft); }
+.rad-observation > span { display: flex; justify-content: space-between; gap: 8px; }
+.rad-observation b, .rad-observation strong { font: 500 8px "DM Mono", monospace; }
+.rad-observation b { color: #d7d9d0; }
+.rad-observation small { color: var(--dim); font: 7px "DM Mono", monospace; }
+.rad-observation strong { color: #a9ddd4; }
+.rad-note, .rad-empty { margin-top: 9px; color: #b5b8af; font-size: 9px; line-height: 1.5; }
 .rail-foot { color: var(--dim); font-size: 7px; line-height: 1.5; }
 .toast { position: fixed; left: 50%; bottom: 20px; z-index: 10; max-width: calc(100vw - 32px); padding: 10px 14px; transform: translate(-50%, 12px); border: 1px solid #74543f; border-radius: 7px; background: #241e19; color: #f0e2d5; font-size: 10px; opacity: 0; pointer-events: none; transition: .2s ease; }
 .toast.visible { transform: translate(-50%, 0); opacity: 1; }

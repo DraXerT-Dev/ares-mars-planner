@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "../../static/styles.css";
 import { getInitialData } from "./api/aresApi";
+import hiriseOrthoTile from "./assets/hirise_ortho_tile.png";
 import { eventToGridPoint } from "./canvas/coordinates";
 import { drawMap } from "./canvas/mapRenderer";
 import { DEFAULT_ORBIT } from "./canvas/isometricRenderer";
@@ -13,9 +14,13 @@ import { useMissionPlanner } from "./hooks/useMissionPlanner";
 function App() {
   const [terrain, setTerrain] = useState(null);
   const [stops, setStops] = useState([]);
+  const [curiosityRoute, setCuriosityRoute] = useState(null);
+  const [radiationData, setRadiationData] = useState(null);
   const [image, setImage] = useState(null);
   const [view, setView] = useState("2d");
-  const [layers, setLayers] = useState({ image: true, elevation: false, radiation: false, geology: true });
+  const [layers, setLayers] = useState({
+    image: true, elevation: false, radiation: false, geology: true, curiosity: true
+  });
   const [zoom, setZoom] = useState(1);
   const [orbit, setOrbit] = useState(DEFAULT_ORBIT);
   const orbitDragRef = useRef(null);
@@ -36,12 +41,20 @@ function App() {
     let active = true;
     async function loadData() {
       try {
-        const { terrain: terrainData, stops: stopsData } = await getInitialData();
+        const {
+          terrain: terrainData, stops: stopsData, curiosity, radiation, dataWarnings
+        } = await getInitialData();
         const values = terrainData.elevacion.flat();
         if (!active) return;
         terrainData.elevationRange = [Math.min(...values), Math.max(...values)];
         setTerrain(terrainData);
         setStops(stopsData);
+        setCuriosityRoute(curiosity);
+        setRadiationData(radiation);
+        if (dataWarnings.length) setNotice(dataWarnings.join(" "));
+        const hasDtm = Boolean(terrainData.geografia);
+        setLayers(current => ({ ...current, image: true, elevation: hasDtm }));
+        setCursor(hasDtm ? "DTM HiRISE · GALE" : "RETÍCULA LOCAL · DEMO");
         const reference = new Image();
         reference.onload = () => {
           if (active) setImage(reference);
@@ -49,7 +62,7 @@ function App() {
         reference.onerror = () => {
           if (active) setNotice("No se cargó la imagen de referencia; se mostrará el modelo de relieve.");
         };
-        reference.src = "/assets/optica_hirise.jpg";
+        reference.src = hasDtm ? hiriseOrthoTile : "/assets/optica_hirise.jpg";
       } catch (error) {
         if (active) setNotice(error.message || "No se pudieron cargar los datos.");
       } finally {
@@ -64,12 +77,14 @@ function App() {
     const canvas = mapCanvasRef.current;
     if (!canvas) return undefined;
     const context = canvas.getContext("2d");
-    const render = () => drawMap(context, canvas, image, terrain, route, stops, habitat, waypoints, layers, view, zoom, orbit);
+    const render = () => drawMap(
+      context, canvas, image, terrain, route, stops, habitat, waypoints, layers, view, zoom, orbit, curiosityRoute
+    );
     render();
     const observer = new ResizeObserver(render);
     observer.observe(canvas);
     return () => observer.disconnect();
-  }, [image, terrain, route, stops, habitat, waypoints, layers, view, zoom, orbit]);
+  }, [image, terrain, route, stops, habitat, waypoints, layers, view, zoom, orbit, curiosityRoute]);
 
   function resetView() {
     setZoom(1);
@@ -145,9 +160,13 @@ function App() {
     const { point, rect, x, y } = selection;
     const slope = terrain.pendiente[point[0]][point[1]];
     const risk = terrain.radiacion_proxy[point[0]][point[1]];
-    setCursor(`CELDA ${point[0]} · ${point[1]}`);
+    const geography = terrain.geografia;
+    const coordinates = geography
+      ? `LAT ${(geography.lat_max - point[0] / (terrain.height - 1) * (geography.lat_max - geography.lat_min)).toFixed(5)}° · LON ${(geography.lon_oeste + point[1] / (terrain.width - 1) * (geography.lon_este - geography.lon_oeste)).toFixed(5)}°E`
+      : `CELDA ${point[0]} · ${point[1]}`;
+    setCursor(coordinates);
     setTooltip({
-      text: `Celda ${point.join(", ")} · pendiente ${slope.toFixed(1)}° · índice de riesgo ${risk.toFixed(2)} (proxy)`,
+      text: `${coordinates} · pendiente ${slope.toFixed(1)}° · radiación provisional ${risk.toFixed(2)}`,
       x: Math.min(rect.width - 220, x + 12),
       y: Math.min(rect.height - 52, y + 10)
     });
@@ -161,6 +180,7 @@ function App() {
   const distanceText = route ? `${distanceKm.toFixed(2)} km` : "—";
   const missionStatus = route?.estado ? route.estado.replaceAll("_", " ") : "EN ESPERA";
   const isViable = Boolean(route?.viable);
+  const hasGeoreferencedDtm = Boolean(terrain?.geografia);
 
   return (
     <>
@@ -182,10 +202,29 @@ function App() {
 
           <section className="section-block">
             <SectionTitle number="01">CAPAS DEL TERRENO</SectionTitle>
-            <LayerToggle icon="◈" iconClass="icon-image" label="Imagen de superficie" description="Referencia visual · HiRISE" checked={layers.image} onChange={value => setLayer("image", value)} />
-            <LayerToggle icon="⌁" iconClass="icon-elevation" label="Elevación y pendiente" description="Modelo visual · demostración" checked={layers.elevation} onChange={value => setLayer("elevation", value)} />
-            <LayerToggle icon="◉" iconClass="icon-radiation" label="Radiación estimada" description="Proxy experimental · no medición local" checked={layers.radiation} onChange={value => setLayer("radiation", value)} />
+            <LayerToggle
+              icon="◈"
+              iconClass="icon-image"
+              label="Imagen de superficie"
+              description={hasGeoreferencedDtm
+                ? "Ortoimagen HiRISE · proyección alineada"
+                : "JPEG visual · alineación no verificada"}
+              checked={layers.image}
+              onChange={value => setLayer("image", value)}
+            />
+            <LayerToggle icon="⌁" iconClass="icon-elevation" label="Elevación y pendiente" description={hasGeoreferencedDtm ? "Pendiente del DTM HiRISE" : "Modelo visual · demostración"} checked={layers.elevation} onChange={value => setLayer("elevation", value)} />
+            <LayerToggle icon="◉" iconClass="icon-radiation" label="Radiación (simulada)" description={hasGeoreferencedDtm ? "Placeholder uniforme · RAD histórico aparte" : "Proxy visual · no es medición RAD"} checked={layers.radiation} onChange={value => setLayer("radiation", value)} />
             <LayerToggle icon="◇" iconClass="icon-geology" label="Puntos científicos" description="Paradas educativas de referencia" checked={layers.geology} onChange={value => setLayer("geology", value)} />
+            <LayerToggle
+              icon="⌁"
+              iconClass="icon-curiosity"
+              label="Recorrido histórico Curiosity"
+              description={curiosityRoute
+                ? `NASA/MMGIS · soles ${curiosityRoute.soles_en_recorte?.join("–") || "—"}`
+                : "Recorrido NASA no disponible"}
+              checked={layers.curiosity}
+              onChange={value => setLayer("curiosity", value)}
+            />
           </section>
 
           <section className="section-block route-section">
@@ -233,7 +272,7 @@ function App() {
         <section className="main-column">
           <div className="map-card panel">
             <div className="map-toolbar">
-              <div className="map-title"><span className="eyebrow">SUPERFICIE MARCIANA</span><h2>Monte Sharp <span>·</span> Cráter Gale</h2></div>
+              <div className="map-title"><span className="eyebrow">SUPERFICIE MARCIANA</span><h2>{hasGeoreferencedDtm ? "Recorte HiRISE" : "Monte Sharp"} <span>·</span> Cráter Gale</h2></div>
               <div className="map-actions">
                 <div className="view-switch" role="group" aria-label="Vista del mapa">
                   <button className={`view-button ${view === "2d" ? "active" : ""}`} onClick={() => setView("2d")}>2D</button>
@@ -245,7 +284,11 @@ function App() {
             <div className="map-stage">
               <canvas ref={mapCanvasRef} id="terrain-map" className={view === "3d" ? "orbit-enabled" : ""} onClick={handleMapClick} onMouseMove={handleMapMove} onMouseLeave={() => setTooltip(null)} onPointerDown={startOrbit} onPointerMove={updateOrbit} onPointerUp={stopOrbit} onPointerCancel={stopOrbit} onWheel={handleMapWheel} onDoubleClick={resetView} aria-label="Mapa interactivo del terreno de Marte" />
               <div className="map-coordinates"><span className="coordinate-cross">⌖</span> {cursor}</div>
-              <div className="map-legend"><span className="legend-line" /> Ruta calculada <span className="legend-pin" /> Punto científico</div>
+              <div className="map-legend">
+                <span className="legend-line" /> Ruta calculada
+                {layers.curiosity && curiosityRoute?.segments?.length > 0 && <><span className="legend-rover" /> Curiosity</>}
+                <span className="legend-pin" /> Punto científico
+              </div>
               <div className="map-tools"><button onClick={() => setZoom(value => Math.min(1.7, value + 0.15))} aria-label="Acercar">+</button><button onClick={() => setZoom(value => Math.max(0.75, value - 0.15))} aria-label="Alejar">−</button></div>
               <div className="north-mark"><span>N</span><b>↑</b></div>
               {view === "3d" && <div className="orbit-hint">ARRASTRA PARA ORBITAR · RUEDA PARA ZOOM · DOBLE CLIC PARA REINICIAR</div>}
@@ -254,8 +297,8 @@ function App() {
             </div>
             <div className="map-footer">
               <span><i className="footer-dot" /> Área de estudio · Gale Crater</span>
-              <span>Resolución de trabajo <b>{terrain?.resolucion_m || 20} m/celda*</b></span>
-              <span className="map-footer-note">*Resolución de simulación, no escala cartográfica validada</span>
+              <span>Resolución de trabajo <b>{Number(terrain?.resolucion_m || 20).toFixed(1)} m/celda*</b></span>
+              <span className="map-footer-note">{hasGeoreferencedDtm ? "*DTM fuente ~1 m/px; cuadrícula remuestreada." : "*Resolución de simulación, no escala cartográfica validada"}</span>
             </div>
           </div>
 
@@ -268,9 +311,9 @@ function App() {
               <canvas ref={profileCanvasRef} id="profile-chart" aria-label="Perfil de elevación estimado" />
               {!route?.tramos?.length && <div className="profile-empty">Calcula una ruta para ver su perfil topográfico.</div>}
             </div>
-            <div className="profile-footer"><span>MODELO VISUAL EXPERIMENTAL</span><span id="profile-range">{profileRange ? `Rango del modelo: ${profileRange.min.toFixed(1)}–${profileRange.max.toFixed(1)} m` : "Sin perfil disponible"}</span></div>
+            <div className="profile-footer"><span>{hasGeoreferencedDtm ? "PERFIL DERIVADO DEL DTM HiRISE" : "MODELO VISUAL EXPERIMENTAL"}</span><span id="profile-range">{profileRange ? `Rango del modelo: ${profileRange.min.toFixed(1)}–${profileRange.max.toFixed(1)} m` : "Sin perfil disponible"}</span></div>
           </section>
-          <div className="safety-notice"><span>ⓘ</span><p>Prototipo educativo. Las capas y métricas son estimaciones visuales: no deben usarse para operaciones reales ni interpretarse como garantía de supervivencia.</p></div>
+          <div className="safety-notice"><span>ⓘ</span><p>{hasGeoreferencedDtm ? "Elevación y pendiente derivan del DTM HiRISE del recorte mostrado. Radiación, oxígeno y seguridad de ruta son simulaciones; no usar para operaciones reales." : "Prototipo educativo. Las capas y métricas son estimaciones visuales: no deben usarse para operaciones reales ni interpretarse como garantía de supervivencia."}</p></div>
         </section>
 
         <aside className="mission-rail">
@@ -297,7 +340,33 @@ function App() {
             <p>{selectedStop?.descripcion || "Gale conserva rocas sedimentarias que ayudan a reconstruir la historia del agua y los cambios ambientales de Marte."}</p>
             <span className="detail-source">{selectedStop ? "Parada ilustrativa · Gale / Curiosity" : "NASA · Curiosity / Mars Science Laboratory"}</span>
           </section>
-          <div className="rail-foot">*Radiación sin calibrar · tiempo supone 50 m/min · no es telemetría real</div>
+          <section className="panel rad-card">
+            <span className="eyebrow">RAD · MEDICIONES HISTÓRICAS</span>
+            <h3>Radiation Assessment Detector</h3>
+            {radiationData?.observations?.length ? (
+              <div className="rad-observations">
+                {radiationData.observations.map(item => (
+                  <div className="rad-observation" key={item.sol}>
+                    <span><b>SOL {String(item.sol).padStart(4, "0")}</b><small>{item.utc}</small></span>
+                    <strong>B {item.dose_b_ugy_h.toFixed(1)} · E {item.dose_e_ugy_h.toFixed(1)} µGy/h</strong>
+                  </div>
+                ))}
+              </div>
+            ) : <p className="rad-empty">Mediciones RAD no disponibles en este entorno.</p>}
+            <p className="rad-note">
+              {radiationData?.advertencia || "Sin datos RAD cargados; no se usa como mapa."}
+              {radiationData?.observations?.length
+                && radiationData.observations.every(item => item.ubicaciones_validas === 0)
+                ? " Los archivos no contienen coordenadas válidas; no se geolocalizan."
+                : ""}
+            </p>
+            {radiationData?.omitted_products?.length > 0 && (
+              <small className="detail-source">
+                {radiationData.omitted_products.length} producto(s) sin campos compatibles para esta vista.
+              </small>
+            )}
+          </section>
+          <div className="rail-foot">*El RAD histórico no es un mapa ni entra al coste A*. Tiempo de marcha simulado.</div>
         </aside>
       </main>
       {notice && <div className="toast visible" role="status" aria-live="polite">{notice}</div>}

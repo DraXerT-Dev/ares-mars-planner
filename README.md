@@ -48,10 +48,21 @@ FastAPI sirve el frontend compilado desde `/` y `/frontend/`.
 ## Alcance y limitaciones
 
 - La ruta A* y los cálculos de oxígeno son simulaciones demostrativas.
-- Las imágenes de entrada son JPEG visuales, no un DEM numérico y
-  georreferenciado. La capa de radiación es un proxy experimental, no una
-  medición local de RAD; los marcadores geológicos son ilustrativos.
-- La resolución de celda y el tiempo de caminata son supuestos de demostración.
+- Cuando está disponible `datos_nasa/mars_data/dtm/DTEEC_040770_1755_039280_1755_A01.IMG`,
+  la elevación y la pendiente se derivan de ese DTM HiRISE georreferenciado. El
+  motor usa un recorte local de aproximadamente 4 × 4 km a cerca de 20 m/celda;
+  consulta `datos_nasa/mars_data/README.md` para la fuente y el área.
+- Si ese DTM no está instalado, se conserva el cargador visual JPEG anterior.
+- Con los productos locales disponibles, la interfaz superpone el recorte
+  ortográfico HiRISE y el tramo del recorrido histórico de Curiosity que cae
+  dentro del mapa. RAD se presenta como medición temporal, sin geolocalización
+  válida en estos archivos y sin incorporarse al coste A*. La capa de radiación
+  del mapa sigue siendo uniforme y provisional; la fricción también es constante
+  y los obstáculos no clasifican rocas o arena.
+- REMS permanece sin integrar: las muestras locales no incluyen el formato de
+  columnas necesario para interpretar con rigor sus tablas.
+- El tiempo de caminata, el consumo de oxígeno y los umbrales de transitabilidad
+  son supuestos demostrativos, no parámetros validados para una EVA humana.
 - El prototipo no valida ni garantiza la seguridad de una misión real.
 - Held–Karp para ordenar múltiples visitas y Knapsack para seleccionar muestras
   quedan como extensiones; el flujo actual planifica paradas en el orden elegido.

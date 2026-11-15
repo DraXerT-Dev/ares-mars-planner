@@ -30,7 +30,9 @@ function drawPin(context, x, y, color, label) {
   context.fillText(label, x + 17, y + 3);
 }
 
-export function drawMap(context, canvas, image, terrain, route, stops, habitat, waypoints, layers, view, zoom, orbit) {
+export function drawMap(
+  context, canvas, image, terrain, route, stops, habitat, waypoints, layers, view, zoom, orbit, curiosityRoute = null
+) {
   const rect = canvas.getBoundingClientRect();
   const ratio = window.devicePixelRatio || 1;
   const width = rect.width;
@@ -47,7 +49,9 @@ export function drawMap(context, canvas, image, terrain, route, stops, habitat, 
   context.fillRect(0, 0, width, height);
   if (!terrain) return;
   if (view === "3d") {
-    drawIsometric(context, terrain, route, stops, habitat, waypoints, layers, zoom, width, height, orbit);
+    drawIsometric(
+      context, terrain, route, stops, habitat, waypoints, layers, zoom, width, height, orbit, curiosityRoute
+    );
     return;
   }
 
@@ -107,6 +111,26 @@ export function drawMap(context, canvas, image, terrain, route, stops, habitat, 
     context.stroke();
     context.shadowBlur = 0;
   };
+  if (layers.curiosity) {
+    context.save();
+    context.setLineDash([7, 5]);
+    context.strokeStyle = "#71d4cc";
+    context.lineWidth = Math.max(1.5, size / 420);
+    context.lineJoin = "round";
+    context.lineCap = "round";
+    context.shadowColor = "#0c1715";
+    context.shadowBlur = 5;
+    (curiosityRoute?.segments || []).forEach(points => {
+      if (points.length < 2) return;
+      context.beginPath();
+      points.forEach((point, index) => {
+        const [x, y] = gridToScreen(point, geometry, terrain);
+        if (index) context.lineTo(x, y); else context.moveTo(x, y);
+      });
+      context.stroke();
+    });
+    context.restore();
+  }
   if (route?.tramos?.length) route.tramos.forEach(segment => drawPath(segment.ruta || []));
   else if (waypoints.length) drawPath([habitat, ...waypoints]);
 

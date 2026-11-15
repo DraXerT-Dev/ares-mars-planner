@@ -1,0 +1,160 @@
+PDS_VERSION_ID                   = PDS3
+
+/* FILE DATA ELEMENTS */
+
+RECORD_TYPE                      = FIXED_LENGTH
+RECORD_BYTES                     = 616
+FILE_RECORDS                     = 31181
+
+/* POINTERS TO DATA OBJECTS */
+
+^REMS_SCIENCE_TABLE              = ("RME_663769688ESE30000000000ACQ____M1.TAB"
+                                    ,1)
+
+/* IDENTIFICATION DATA ELEMENTS */
+
+DATA_SET_ID                      = "MSL-M-REMS-2-EDR-V1.0"
+DATA_SET_NAME                    = "MSL MARS ROVER ENVIRONMENTAL
+                                   MONITORING STATION 2 EDR V1.0"
+COMMAND_SEQUENCE_NUMBER          = 13
+INSTRUMENT_HOST_ID               = MSL
+INSTRUMENT_HOST_NAME             = "MARS SCIENCE LABORATORY"
+INSTRUMENT_ID                    = REMS
+INSTRUMENT_NAME                  = "ROVER ENVIRONMENTAL MONITORING
+                                   STATION"
+INSTRUMENT_TYPE                  = ENVIRONMENTAL_STATION
+MSL:LOCAL_MEAN_SOLAR_TIME        = "Sol-03000M00:00:00.759"
+LOCAL_TRUE_SOLAR_TIME            = "23:12:30"
+MISSION_NAME                     = "MARS SCIENCE LABORATORY"
+MISSION_PHASE_NAME               = "EXTENDED SURFACE MISSION"
+OBSERVATION_ID                   = UNK
+PLANET_DAY_NUMBER                = 3000
+PRODUCER_INSTITUTION_NAME        = "MULTIMISSION INSTRUMENT PROCESSING LAB,
+                                   JET PROPULSION LAB"
+PRODUCT_CREATION_TIME            = 2021-04-06T07:00:37.000
+PRODUCT_ID                       = "RME_663769688ESE30000000000ACQ____M1"
+PRODUCT_VERSION_ID               = "V1.0 D-38116"
+PRODUCT_TYPE                     = REMS_EDR
+RELEASE_ID                       = "0027"
+MSL:REQUEST_ID                   = "0"
+ROVER_MOTION_COUNTER             = (85,0,0,0,0,0,70,0,0,0)
+ROVER_MOTION_COUNTER_NAME        = (SITE, DRIVE, POSE, ARM, CHIMRA,
+                                   DRILL, RSM, HGA, DRT, IC)
+SEQUENCE_ID                      = "rems03003"
+SEQUENCE_VERSION_ID              = "9"
+MSL:ACTIVE_FLIGHT_STRING_ID      = B
+SOLAR_LONGITUDE                  = 347.04
+SPACECRAFT_CLOCK_CNT_PARTITION   = 1
+SPACECRAFT_CLOCK_START_COUNT     = "663769688.000"
+SPACECRAFT_CLOCK_STOP_COUNT      = "663855133.000"
+START_TIME                       = 2021-01-13T01:12:09.779
+STOP_TIME                        = 2021-01-14T00:56:15.588
+TARGET_NAME                      = MARS
+TARGET_TYPE                      = PLANET
+
+/* TELEMETRY DATA ELEMENTS */
+
+APPLICATION_PROCESS_ID           = 509
+APPLICATION_PROCESS_NAME         = "RemsScienceAndEng"
+MSL:VIRTUAL_CHANNEL_ID           = "32"
+MSL:COMMUNICATION_SESSION_ID     = "30010"
+DOWNLOAD_PRIORITY                = 53
+EARTH_RECEIVED_START_TIME        = 2021-01-15T02:19:05.598
+MSL:EXPECTED_TRANSMISSION_PATH   = "3851"
+MSL:AUTO_DELETE_FLAG             = "FALSE"
+MSL:TRANSMISSION_PATH            = "65535"
+FLIGHT_SOFTWARE_VERSION_ID       = "41343824"
+MSL:FLIGHT_SOFTWARE_MODE         = "8"
+MSL:PRODUCT_COMPLETION_STATUS    = COMPLETE_CHECKSUM_PASS
+MSL:PRODUCT_TAG                  = "1"
+MSL:SEQUENCE_EXECUTION_COUNT     = 1
+RECEIVED_PACKETS                 = 0
+SPICE_FILE_NAME                  = "chronos.msl"
+TELEMETRY_PROVIDER_ID            = MPCS_MSL_DP
+MSL:TELEMETRY_SOURCE_CHECKSUM    = 41582
+MSL:TELEMETRY_SOURCE_SCLK_START  = "663888909.51919"
+MSL:TELEMETRY_SOURCE_SIZE        = 1046400
+MSL:TELEMETRY_SOURCE_START_TIME  = 2021-014T10:19:12.700
+TELEMETRY_SOURCE_NAME       = {"RemsScienceAndEng_0663805153-01493-2.dat"
+                              ,"RemsScienceAndEng_0663805553-25916-2.dat"
+                              ,"RemsScienceAndEng_0663805953-42278-2.dat"
+                              ,"RemsScienceAndEng_0663819242-35559-2.dat"
+                              ,"RemsScienceAndEng_0663819643-01405-2.dat"
+                              ,"RemsScienceAndEng_0663820043-17801-2.dat"
+                              ,"RemsScienceAndEng_0663841741-54838-2.dat"
+                              ,"RemsScienceAndEng_0663842142-17363-2.dat"
+                              ,"RemsScienceAndEng_0663888909-51919-2.dat"}
+MSL:TELEMETRY_SOURCE_TYPE        = "DATA PRODUCT"
+MSL:TELEMETRY_SOURCE_HOST_NAME   = mslsmsampcs1
+EXPECTED_PACKETS                 = 0
+
+/* HISTORY DATA ELEMENTS */
+
+GROUP                            = MSLEDRGEN_HISTORY_PARMS
+ SOFTWARE_NAME                   = MSLEDRGEN
+ SOFTWARE_VERSION_ID             = "V1.0 04-01-2011"
+ PROCESSING_HISTORY_TEXT         = "CODMAC LEVEL 1 TO LEVEL 2 CONVERSION
+                                    VIA JPL/MIPL MSLEDRGEN"
+END_GROUP                        = MSLEDRGEN_HISTORY_PARMS
+
+/* COORDINATE SYSTEM STATE: ROVER AT THE END */
+
+GROUP                            = ROVER_COORDINATE_SYSTEM_PARMS
+ COORDINATE_SYSTEM_NAME          = ROVER_FRAME
+ COORDINATE_SYSTEM_INDEX         = (85,0,0,0,0,0,70,0,0,0)
+ COORDINATE_SYSTEM_INDEX_NAME    = (SITE, DRIVE, POSE, ARM, CHIMRA,
+                                   DRILL, RSM, HGA, DRT, IC)
+ ORIGIN_OFFSET_VECTOR            = (0,0,0)
+ ORIGIN_ROTATION_QUATERNION   = (-0.0245114,-0.0217826,0.2470786,0.9684404)
+ POSITIVE_AZIMUTH_DIRECTION      = CLOCKWISE
+ POSITIVE_ELEVATION_DIRECTION    = UP
+ REFERENCE_COORD_SYSTEM_NAME     = SITE_FRAME
+ REFERENCE_COORD_SYSTEM_INDEX    = 85
+END_GROUP                        = ROVER_COORDINATE_SYSTEM_PARMS
+
+/* ARTICULATION DEVICE STATE: REMOTE SENSING MAST */
+
+GROUP                            = RSM_ARTICULATION_STATE_PARMS
+ ARTICULATION_DEVICE_ID          = RSM
+ ARTICULATION_DEVICE_NAME        = "REMOTE SENSING MAST"
+ ARTICULATION_DEVICE_ANGLE       = (3.1588798 <rad>, 0.7504840 <rad>)
+ ARTICULATION_DEVICE_ANGLE_NAME  = (AZIMUTH, ELEVATION)
+END_GROUP                        = RSM_ARTICULATION_STATE_PARMS
+
+/* ARTICULATION DEVICE STATE: ROBOTIC ARM AT THE END (DP CREATION) */
+
+GROUP                            = ARM_ARTICULATION_STATE_PARMS
+ ARTICULATION_DEVICE_ID          = ARM
+ ARTICULATION_DEVICE_NAME        = ROBOTIC_ARM
+ ARTICULATION_DEVICE_ANGLE       = (1.5721366 <rad>, -0.2777615 <rad>, 
+                                    -2.8162930 <rad>, 3.1210971 <rad>, 
+                                    0.5937667 <rad>)
+ ARTICULATION_DEVICE_ANGLE_NAME  = ("JOINT 1 SHOULDER AZIMUTH",
+                                   "JOINT 2 SHOULDER ELEVATION",
+                                   "JOINT 3 ELBOW-ENCODER",
+                                   "JOINT 4 WRIST-ENCODER",
+                                   "JOINT 5 TURRET-ENCODER")
+END_GROUP                        = ARM_ARTICULATION_STATE_PARMS
+
+
+/* DATA OBJECT DEFINITION DESCRIPTIONS */
+
+/* REMS SCIENCE AND ENGINEERING OBJECT */
+
+OBJECT                           = REMS_SCIENCE_TABLE
+   NAME                          = REMS_SCIENCE
+   INTERCHANGE_FORMAT            = ASCII
+   ROWS                          = 31181
+   COLUMNS                       = 92
+   ROW_BYTES                     = 616
+   DESCRIPTION                   = "
+    This table contains science frame(s) associated instrument
+    data as observed by the Mars Science Laboratory (MSL)
+    Rover Environmental Monitoring Station (REMS).
+
+    The complete column definitions are contained in an external file
+    found in the LABEL directory of the archive volume.
+    "
+   ^STRUCTURE                    = "ACQ.FMT"
+END_OBJECT                       = REMS_SCIENCE_TABLE
+END

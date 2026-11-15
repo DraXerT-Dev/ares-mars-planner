@@ -4,10 +4,23 @@ async function parseResponse(response, fallbackMessage) {
   return data;
 }
 
+async function optionalData(path, fallbackMessage) {
+  try {
+    const response = await fetch(path);
+    const data = await response.json();
+    if (!response.ok) return { data: null, error: data.detail || fallbackMessage };
+    return { data, error: null };
+  } catch (error) {
+    return { data: null, error: error.message || fallbackMessage };
+  }
+}
+
 export async function getInitialData() {
-  const [terrainResponse, stopsResponse] = await Promise.all([
+  const [terrainResponse, stopsResponse, curiosityResult, radiationResult] = await Promise.all([
     fetch("/api/terreno"),
-    fetch("/api/paradas")
+    fetch("/api/paradas"),
+    optionalData("/api/recorrido-curiosity", "No se pudo cargar el recorrido Curiosity."),
+    optionalData("/api/observaciones-rad", "No se pudieron cargar las mediciones RAD.")
   ]);
   if (!terrainResponse.ok || !stopsResponse.ok) {
     throw new Error("No se pudieron cargar las capas del terreno.");
@@ -16,7 +29,13 @@ export async function getInitialData() {
     terrainResponse.json(),
     stopsResponse.json()
   ]);
-  return { terrain, stops };
+  return {
+    terrain,
+    stops,
+    curiosity: curiosityResult.data,
+    radiation: radiationResult.data,
+    dataWarnings: [curiosityResult.error, radiationResult.error].filter(Boolean)
+  };
 }
 
 export async function planMission(request) {

@@ -1,7 +1,57 @@
+from pathlib import Path
+
 import cv2
 import numpy as np
 
 from ares.domain.models import Terrain
+from ares.infrastructure.dtm_loader import load_hirise_dtm
+
+# Umbral de pendiente para marcar celda intransitable (coincide con el loader
+# de imágenes de demostración).
+_SLOPE_LIMIT_DEG = 25.0
+
+
+def _load_terrain_from_dtm(
+    ruta_dtm: str,
+    tamano: tuple[int, int],
+    region_dtm: tuple[float, float, float, float] | None,
+) -> Terrain:
+    """Capas del motor a partir del DTM HiRISE real (elevación en metros).
+
+    Radiación: valor provisional uniforme. Las observaciones RAD descargadas se
+    muestran como contexto temporal, pero no se interpolan ni cambian el coste
+    espacial del A*.
+    """
+    dtm = load_hirise_dtm(ruta_dtm)
+    grids = dtm.muestrear(tamano, region_dtm)
+
+    dem = grids["dem"]
+    pendiente = grids["pendiente_deg"]
+    valido = grids["valido"]
+
+    borde = np.zeros_like(valido, dtype=bool)
+    borde[0, :] = True
+    borde[-1, :] = True
+    borde[:, 0] = True
+    borde[:, -1] = True
+
+    pendiente_segura = np.where(np.isfinite(pendiente), pendiente, 90.0)
+    intransitable = ~valido | (pendiente_segura > _SLOPE_LIMIT_DEG) | borde
+
+    radiacion = np.full_like(dem, 0.1, dtype=np.float64)
+
+    return {
+        "dem": dem,
+        "pendiente_deg": pendiente_segura,
+        "radiacion": radiacion,
+        "friccion_suelo": np.ones_like(dem),
+        "intransitable": intransitable,
+        "resolucion_m": float(grids["resolucion_m"]),
+        "lat_max": float(grids["lat_max"]),
+        "lat_min": float(grids["lat_min"]),
+        "lon_este": float(grids["lon_este"]),
+        "lon_oeste": float(grids["lon_oeste"]),
+    }
 
 
 def clean_nasa_overlay(image_bgr: np.ndarray) -> np.ndarray:
@@ -21,14 +71,23 @@ def _read_image(path: str) -> np.ndarray:
 
 
 def load_terrain_layers(
+    ruta_dtm: str | None = None,
     ruta_dem: str | None = None,
     ruta_optica: str | None = None,
     ruta_termica: str | None = None,
     ruta_geologica: str | None = None,
     resolucion_m: float = 20.0,
     tamano: tuple[int, int] = (200, 200),
+    region_dtm: tuple[float, float, float, float] | None = None,
 ) -> Terrain:
-    """Build the terrain matrices while preserving the prototype formulas."""
+    """Build the terrain matrices while preserving the prototype formulas.
+
+    Si `ruta_dtm` apunta a un DTM HiRISE PDS3 existente, se usa elevación real
+    en metros y pendientes calculadas a escala nativa; el resto de capas
+    (JPEG visuales) se ignoran porque corresponden a otra zona sin alinear.
+    """
+    if ruta_dtm is not None and Path(ruta_dtm).is_file():
+        return _load_terrain_from_dtm(ruta_dtm, tamano, region_dtm)
     if ruta_dem is None:
         height, width = tamano
         y, x = np.ogrid[:height, :width]

@@ -8,11 +8,23 @@ FastAPI expone los casos de uso; el dominio Python conserva las reglas y algorit
 - `api/`: transporte HTTP, validación de solicitudes y dependencias.
 - `services/`: coordinación de casos de uso.
 - `domain/`: A*, consumo y planificación sin dependencias de FastAPI.
-- `infrastructure/`: lectura y procesamiento de imágenes.
+- `infrastructure/`: lectura del DTM PDS3 HiRISE, cálculo de pendientes y
+  carga visual JPEG de respaldo.
 - `config.py`: rutas y parámetros de ejecución.
 
 El estado del terreno pertenece a `TerrainService` y se crea durante el lifespan de
 FastAPI. No existe un global de módulo mutable en la aplicación nueva.
+
+Cuando está instalado el producto HiRISE configurado, `dtm_loader.py` lee sus
+muestras PDS3 y la georreferencia equirectangular. `terrain_loader.py` recorta
+una región local antes de remuestrear la elevación y la pendiente a la cuadrícula
+del motor. La interfaz usa una imagen HiRISE reducida y alineada con esa cuadrícula,
+y `mars_data_loader.py` proyecta los waypoints históricos de Curiosity sobre el
+recorte sin unir tramos que queden fuera. También resume los canales B/E de los
+productos RAD que declaran dosis; al no tener coordenadas válidas, esas mediciones
+son contexto temporal y no modifican el mapa ni el coste A*. La capa de radiación
+del motor continúa siendo uniforme y provisional. REMS no se interpreta porque
+los archivos locales no incluyen el formato de columnas requerido.
 
 El dominio conserva el estado autoritativo de la misión. La capa de servicio solamente
 convierte una misión completada en aprobada o en aborto por reserva crítica; nunca puede

@@ -21,6 +21,7 @@ class TerrainService:
             **self._settings.terrain_paths,
             resolucion_m=self._settings.resolution_m,
             tamano=(self._settings.grid_width, self._settings.grid_height),
+            region_dtm=self._settings.dtm_region,
         )
 
     def nearest_safe_point(self, point: Coordinate) -> Coordinate:
@@ -35,11 +36,18 @@ class TerrainService:
 
     def public_payload(self) -> dict:
         terrain = self.terrain
-        return {
+        elevation = terrain["dem"]
+        valid_elevation = elevation[np.isfinite(elevation)]
+        if not valid_elevation.size:
+            raise RuntimeError("El terreno cargado no contiene elevaciones válidas.")
+        payload = {
             "width": int(terrain["dem"].shape[1]),
             "height": int(terrain["dem"].shape[0]),
             "resolucion_m": float(terrain["resolucion_m"]),
-            "elevacion": terrain["dem"].round(2).tolist(),
+            "elevacion": np.nan_to_num(
+                elevation,
+                nan=float(np.median(valid_elevation)),
+            ).round(2).tolist(),
             "pendiente": terrain["pendiente_deg"].round(2).tolist(),
             "radiacion_proxy": terrain["radiacion"].round(3).tolist(),
             "intransitable": terrain["intransitable"].tolist(),
@@ -49,3 +57,18 @@ class TerrainService:
                 "de ruta son simulaciones y no certifican seguridad de misión."
             ),
         }
+        if "lat_max" in terrain:
+            payload["geografia"] = {
+                "lat_min": terrain["lat_min"],
+                "lat_max": terrain["lat_max"],
+                "lon_oeste": terrain["lon_oeste"],
+                "lon_este": terrain["lon_este"],
+            }
+            payload["advertencia"] = (
+                "Elevación y pendiente calculadas sobre el DTM estéreo HiRISE "
+                "DTEEC_040770_1755_039280_1755_A01 (PDS, metros reales, ~1 m/px). "
+                "Las observaciones RAD históricas se muestran sin interpolar: no "
+                "forman un mapa local ni afectan el coste de ruta. "
+                "Las métricas de ruta son simulaciones y no certifican seguridad de misión."
+            )
+        return payload

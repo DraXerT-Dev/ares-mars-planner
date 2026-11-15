@@ -3,7 +3,10 @@ import { getGridDimensions } from "./coordinates";
 
 export const DEFAULT_ORBIT = Object.freeze({ rotation: Math.PI / 4, tilt: 0.46 });
 
-export function drawIsometric(context, terrain, route, stops, habitat, waypoints, layers, zoom, width, height, orbit = DEFAULT_ORBIT) {
+export function drawIsometric(
+  context, terrain, route, stops, habitat, waypoints, layers, zoom, width, height, orbit = DEFAULT_ORBIT,
+  curiosityRoute = null
+) {
   const step = 5;
   const { rows, columns } = getGridDimensions(terrain);
   const background = context.createLinearGradient(0, 0, 0, height);
@@ -74,6 +77,26 @@ export function drawIsometric(context, terrain, route, stops, habitat, waypoints
     context.stroke();
     context.shadowBlur = 0;
   };
+
+  if (layers.curiosity) {
+    context.save();
+    context.setLineDash([7, 5]);
+    context.strokeStyle = "#71d4cc";
+    context.lineWidth = 2;
+    context.lineJoin = "round";
+    context.lineCap = "round";
+    (curiosityRoute?.segments || []).forEach(points => {
+      if (points.length < 2) return;
+      context.beginPath();
+      points.forEach((point, index) => {
+        const [x, y] = project(point[0], point[1]);
+        if (index) context.lineTo(x, y);
+        else context.moveTo(x, y);
+      });
+      context.stroke();
+    });
+    context.restore();
+  }
 
   if (route?.tramos?.length) route.tramos.forEach(segment => drawPath(segment.ruta || []));
   else if (waypoints.length) drawPath([habitat, ...waypoints]);

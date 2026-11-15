@@ -1,0 +1,1091 @@
+PDS_VERSION_ID                = PDS3                                          
+RECORD_TYPE                   = STREAM                                        
+FILE_RECORDS                  = 44546                                         
+                                                                              
+DATA_SET_ID                   = "MSL-M-RAD-3-RDR-V1.0"                        
+STANDARD_DATA_PRODUCT_ID      = "RAD_RDR"                                     
+PRODUCT_ID                    = "RAD_RDR_2020_330_18_13_2953_V00"             
+                                                                              
+PRODUCT_TYPE                  = "DATA"                                        
+PRODUCT_CREATION_TIME         = 2021-08-13T17:09:30                           
+                                                                              
+INSTRUMENT_HOST_NAME          = "MARS SCIENCE LABORATORY"                     
+INSTRUMENT_HOST_ID            = "MSL"                                         
+MISSION_NAME                  = "MARS SCIENCE LABORATORY"                     
+TARGET_NAME                   = "MARS"                                        
+TARGET_TYPE                   = "PLANET"                                      
+INSTRUMENT_NAME               = "RADIATION ASSESSMENT DETECTOR"               
+INSTRUMENT_ID                 = "RAD"                                         
+PRODUCER_ID                   = "SRAFKIN"                                     
+PRODUCER_FULL_NAME            = "SCOT RAFKIN"                                 
+                                                                              
+START_TIME                    = 2020-330T18:13:55                             
+STOP_TIME                     = "UNK"                                         
+                                                                              
+SPACECRAFT_CLOCK_START_COUNT  = "UNK"                                         
+SPACECRAFT_CLOCK_STOP_COUNT   = "UNK"                                         
+                                                                              
+NOTE                          = "                                             
+    RAD_RDR_2020_330_18_13_2953_V00.TXT contains one sol's worth              
+    of all observations taken from the Mars Science Laboratory Radiation      
+    Assessment Detector (RAD) for the mission elapsed sol 2953.  This         
+    file is in human readable ASCII form and the data have undergone          
+    calibration and decompression from the binary MSL RAD EDR data."          
+                                                                              
+DESCRIPTION                   = "                                             
+    This file contains data from RAD_RDR:  Radiation Assessment Detector      
+    on the Mars Science Laboratory (MSL).  There is one sol's worth of        
+    observations where each observation can have four types of data:          
+    (1) Counters, (2) Histograms, (3) Dosimetry, and (4) PHA data.            
+    These data are organized in a hierarchical fashion in which some          
+    observations may not have all four types.  These are described in         
+    the data object sections.  For additional information and details         
+    concerning data organization, science meaning, etc., please refer         
+    to the Data Set Catalog, MSLRAD_RDR_DS.CAT.                               
+    "                                                                         
+                                                                              
+/* For Observation 000 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS000_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",2085 <BYTES>)             
+OBJECT                   = OBS000_PHA_TABLE                                   
+ NAME                    = OBS_000_PHA                                        
+ ROWS                    = 504                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS000_PHA_TABLE                                   
+                                                                              
+/* For Observation 001 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS001_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",419337 <BYTES>)           
+OBJECT                   = OBS001_PHA_TABLE                                   
+ NAME                    = OBS_001_PHA                                        
+ ROWS                    = 488                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS001_PHA_TABLE                                   
+                                                                              
+/* For Observation 002 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS002_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",823405 <BYTES>)           
+OBJECT                   = OBS002_PHA_TABLE                                   
+ NAME                    = OBS_002_PHA                                        
+ ROWS                    = 487                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS002_PHA_TABLE                                   
+                                                                              
+/* For Observation 003 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS003_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",1226648 <BYTES>)          
+OBJECT                   = OBS003_PHA_TABLE                                   
+ NAME                    = OBS_003_PHA                                        
+ ROWS                    = 486                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS003_PHA_TABLE                                   
+                                                                              
+/* For Observation 004 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS004_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",1629067 <BYTES>)          
+OBJECT                   = OBS004_PHA_TABLE                                   
+ NAME                    = OBS_004_PHA                                        
+ ROWS                    = 483                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS004_PHA_TABLE                                   
+                                                                              
+/* For Observation 005 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS005_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",2029014 <BYTES>)          
+OBJECT                   = OBS005_PHA_TABLE                                   
+ NAME                    = OBS_005_PHA                                        
+ ROWS                    = 495                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS005_PHA_TABLE                                   
+                                                                              
+/* For Observation 006 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS006_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",2438849 <BYTES>)          
+OBJECT                   = OBS006_PHA_TABLE                                   
+ NAME                    = OBS_006_PHA                                        
+ ROWS                    = 499                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS006_PHA_TABLE                                   
+                                                                              
+/* For Observation 007 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS007_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",2851980 <BYTES>)          
+OBJECT                   = OBS007_PHA_TABLE                                   
+ NAME                    = OBS_007_PHA                                        
+ ROWS                    = 503                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS007_PHA_TABLE                                   
+                                                                              
+/* For Observation 008 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS008_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",3268407 <BYTES>)          
+OBJECT                   = OBS008_PHA_TABLE                                   
+ NAME                    = OBS_008_PHA                                        
+ ROWS                    = 495                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS008_PHA_TABLE                                   
+                                                                              
+/* For Observation 009 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS009_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",3678242 <BYTES>)          
+OBJECT                   = OBS009_PHA_TABLE                                   
+ NAME                    = OBS_009_PHA                                        
+ ROWS                    = 492                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS009_PHA_TABLE                                   
+                                                                              
+/* For Observation 010 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS010_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",4085605 <BYTES>)          
+OBJECT                   = OBS010_PHA_TABLE                                   
+ NAME                    = OBS_010_PHA                                        
+ ROWS                    = 506                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS010_PHA_TABLE                                   
+                                                                              
+/* For Observation 011 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS011_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",4504504 <BYTES>)          
+OBJECT                   = OBS011_PHA_TABLE                                   
+ NAME                    = OBS_011_PHA                                        
+ ROWS                    = 499                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS011_PHA_TABLE                                   
+                                                                              
+/* For Observation 012 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS012_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",4917635 <BYTES>)          
+OBJECT                   = OBS012_PHA_TABLE                                   
+ NAME                    = OBS_012_PHA                                        
+ ROWS                    = 490                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS012_PHA_TABLE                                   
+                                                                              
+/* For Observation 013 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS013_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",5323350 <BYTES>)          
+OBJECT                   = OBS013_PHA_TABLE                                   
+ NAME                    = OBS_013_PHA                                        
+ ROWS                    = 494                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS013_PHA_TABLE                                   
+                                                                              
+/* For Observation 014 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS014_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",5732361 <BYTES>)          
+OBJECT                   = OBS014_PHA_TABLE                                   
+ NAME                    = OBS_014_PHA                                        
+ ROWS                    = 540                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS014_PHA_TABLE                                   
+                                                                              
+/* For Observation 015 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS015_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",6179276 <BYTES>)          
+OBJECT                   = OBS015_PHA_TABLE                                   
+ NAME                    = OBS_015_PHA                                        
+ ROWS                    = 495                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS015_PHA_TABLE                                   
+                                                                              
+/* For Observation 016 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS016_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",6589111 <BYTES>)          
+OBJECT                   = OBS016_PHA_TABLE                                   
+ NAME                    = OBS_016_PHA                                        
+ ROWS                    = 487                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS016_PHA_TABLE                                   
+                                                                              
+/* For Observation 017 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS017_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",6992354 <BYTES>)          
+OBJECT                   = OBS017_PHA_TABLE                                   
+ NAME                    = OBS_017_PHA                                        
+ ROWS                    = 493                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS017_PHA_TABLE                                   
+                                                                              
+/* For Observation 018 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS018_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",7400541 <BYTES>)          
+OBJECT                   = OBS018_PHA_TABLE                                   
+ NAME                    = OBS_018_PHA                                        
+ ROWS                    = 492                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS018_PHA_TABLE                                   
+                                                                              
+/* For Observation 019 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS019_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",7807904 <BYTES>)          
+OBJECT                   = OBS019_PHA_TABLE                                   
+ NAME                    = OBS_019_PHA                                        
+ ROWS                    = 498                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS019_PHA_TABLE                                   
+                                                                              
+/* For Observation 020 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS020_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",8220211 <BYTES>)          
+OBJECT                   = OBS020_PHA_TABLE                                   
+ NAME                    = OBS_020_PHA                                        
+ ROWS                    = 491                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS020_PHA_TABLE                                   
+                                                                              
+/* For Observation 021 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS021_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",8626750 <BYTES>)          
+OBJECT                   = OBS021_PHA_TABLE                                   
+ NAME                    = OBS_021_PHA                                        
+ ROWS                    = 498                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS021_PHA_TABLE                                   
+                                                                              
+/* For Observation 022 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS022_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",9039057 <BYTES>)          
+OBJECT                   = OBS022_PHA_TABLE                                   
+ NAME                    = OBS_022_PHA                                        
+ ROWS                    = 492                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS022_PHA_TABLE                                   
+                                                                              
+/* For Observation 023 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS023_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",9446420 <BYTES>)          
+OBJECT                   = OBS023_PHA_TABLE                                   
+ NAME                    = OBS_023_PHA                                        
+ ROWS                    = 497                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS023_PHA_TABLE                                   
+                                                                              
+/* For Observation 024 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS024_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",9857903 <BYTES>)          
+OBJECT                   = OBS024_PHA_TABLE                                   
+ NAME                    = OBS_024_PHA                                        
+ ROWS                    = 497                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS024_PHA_TABLE                                   
+                                                                              
+/* For Observation 025 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS025_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",10269386 <BYTES>)         
+OBJECT                   = OBS025_PHA_TABLE                                   
+ NAME                    = OBS_025_PHA                                        
+ ROWS                    = 488                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS025_PHA_TABLE                                   
+                                                                              
+/* For Observation 026 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS026_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",10673453 <BYTES>)         
+OBJECT                   = OBS026_PHA_TABLE                                   
+ NAME                    = OBS_026_PHA                                        
+ ROWS                    = 488                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS026_PHA_TABLE                                   
+                                                                              
+/* For Observation 027 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS027_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",11077520 <BYTES>)         
+OBJECT                   = OBS027_PHA_TABLE                                   
+ NAME                    = OBS_027_PHA                                        
+ ROWS                    = 509                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS027_PHA_TABLE                                   
+                                                                              
+/* For Observation 028 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS028_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",11498891 <BYTES>)         
+OBJECT                   = OBS028_PHA_TABLE                                   
+ NAME                    = OBS_028_PHA                                        
+ ROWS                    = 489                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS028_PHA_TABLE                                   
+                                                                              
+/* For Observation 029 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS029_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",11903782 <BYTES>)         
+OBJECT                   = OBS029_PHA_TABLE                                   
+ NAME                    = OBS_029_PHA                                        
+ ROWS                    = 482                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS029_PHA_TABLE                                   
+                                                                              
+/* For Observation 030 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS030_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",12302905 <BYTES>)         
+OBJECT                   = OBS030_PHA_TABLE                                   
+ NAME                    = OBS_030_PHA                                        
+ ROWS                    = 494                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS030_PHA_TABLE                                   
+                                                                              
+/* For Observation 031 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS031_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",12711916 <BYTES>)         
+OBJECT                   = OBS031_PHA_TABLE                                   
+ NAME                    = OBS_031_PHA                                        
+ ROWS                    = 492                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS031_PHA_TABLE                                   
+                                                                              
+/* For Observation 032 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS032_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",13119279 <BYTES>)         
+OBJECT                   = OBS032_PHA_TABLE                                   
+ NAME                    = OBS_032_PHA                                        
+ ROWS                    = 490                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS032_PHA_TABLE                                   
+                                                                              
+/* For Observation 033 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS033_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",13524994 <BYTES>)         
+OBJECT                   = OBS033_PHA_TABLE                                   
+ NAME                    = OBS_033_PHA                                        
+ ROWS                    = 496                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS033_PHA_TABLE                                   
+                                                                              
+/* For Observation 034 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS034_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",13935653 <BYTES>)         
+OBJECT                   = OBS034_PHA_TABLE                                   
+ NAME                    = OBS_034_PHA                                        
+ ROWS                    = 501                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS034_PHA_TABLE                                   
+                                                                              
+/* For Observation 035 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS035_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",14350432 <BYTES>)         
+OBJECT                   = OBS035_PHA_TABLE                                   
+ NAME                    = OBS_035_PHA                                        
+ ROWS                    = 489                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS035_PHA_TABLE                                   
+                                                                              
+/* For Observation 036 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS036_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",14755323 <BYTES>)         
+OBJECT                   = OBS036_PHA_TABLE                                   
+ NAME                    = OBS_036_PHA                                        
+ ROWS                    = 483                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS036_PHA_TABLE                                   
+                                                                              
+/* For Observation 037 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS037_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",15155270 <BYTES>)         
+OBJECT                   = OBS037_PHA_TABLE                                   
+ NAME                    = OBS_037_PHA                                        
+ ROWS                    = 493                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS037_PHA_TABLE                                   
+                                                                              
+/* For Observation 038 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS038_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",15563457 <BYTES>)         
+OBJECT                   = OBS038_PHA_TABLE                                   
+ NAME                    = OBS_038_PHA                                        
+ ROWS                    = 498                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS038_PHA_TABLE                                   
+                                                                              
+/* For Observation 039 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS039_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",15975764 <BYTES>)         
+OBJECT                   = OBS039_PHA_TABLE                                   
+ NAME                    = OBS_039_PHA                                        
+ ROWS                    = 488                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS039_PHA_TABLE                                   
+                                                                              
+/* For Observation 040 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS040_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",16379832 <BYTES>)         
+OBJECT                   = OBS040_PHA_TABLE                                   
+ NAME                    = OBS_040_PHA                                        
+ ROWS                    = 501                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS040_PHA_TABLE                                   
+                                                                              
+/* For Observation 041 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS041_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",16794612 <BYTES>)         
+OBJECT                   = OBS041_PHA_TABLE                                   
+ NAME                    = OBS_041_PHA                                        
+ ROWS                    = 487                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS041_PHA_TABLE                                   
+                                                                              
+/* For Observation 042 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS042_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",17197856 <BYTES>)         
+OBJECT                   = OBS042_PHA_TABLE                                   
+ NAME                    = OBS_042_PHA                                        
+ ROWS                    = 497                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS042_PHA_TABLE                                   
+                                                                              
+/* For Observation 043 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS043_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",17609340 <BYTES>)         
+OBJECT                   = OBS043_PHA_TABLE                                   
+ NAME                    = OBS_043_PHA                                        
+ ROWS                    = 506                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS043_PHA_TABLE                                   
+                                                                              
+/* For Observation 044 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS044_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",18028240 <BYTES>)         
+OBJECT                   = OBS044_PHA_TABLE                                   
+ NAME                    = OBS_044_PHA                                        
+ ROWS                    = 495                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS044_PHA_TABLE                                   
+                                                                              
+/* For Observation 045 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS045_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",18438076 <BYTES>)         
+OBJECT                   = OBS045_PHA_TABLE                                   
+ NAME                    = OBS_045_PHA                                        
+ ROWS                    = 494                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS045_PHA_TABLE                                   
+                                                                              
+/* For Observation 046 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS046_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",18847088 <BYTES>)         
+OBJECT                   = OBS046_PHA_TABLE                                   
+ NAME                    = OBS_046_PHA                                        
+ ROWS                    = 498                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS046_PHA_TABLE                                   
+                                                                              
+/* For Observation 047 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS047_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",19259396 <BYTES>)         
+OBJECT                   = OBS047_PHA_TABLE                                   
+ NAME                    = OBS_047_PHA                                        
+ ROWS                    = 498                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS047_PHA_TABLE                                   
+                                                                              
+/* For Observation 048 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS048_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",19671704 <BYTES>)         
+OBJECT                   = OBS048_PHA_TABLE                                   
+ NAME                    = OBS_048_PHA                                        
+ ROWS                    = 494                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS048_PHA_TABLE                                   
+                                                                              
+/* For Observation 049 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS049_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",20080716 <BYTES>)         
+OBJECT                   = OBS049_PHA_TABLE                                   
+ NAME                    = OBS_049_PHA                                        
+ ROWS                    = 499                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS049_PHA_TABLE                                   
+                                                                              
+/* For Observation 050 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS050_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",20493848 <BYTES>)         
+OBJECT                   = OBS050_PHA_TABLE                                   
+ NAME                    = OBS_050_PHA                                        
+ ROWS                    = 500                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS050_PHA_TABLE                                   
+                                                                              
+/* For Observation 051 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS051_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",20907804 <BYTES>)         
+OBJECT                   = OBS051_PHA_TABLE                                   
+ NAME                    = OBS_051_PHA                                        
+ ROWS                    = 491                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS051_PHA_TABLE                                   
+                                                                              
+/* For Observation 052 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS052_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",21314345 <BYTES>)         
+OBJECT                   = OBS052_PHA_TABLE                                   
+ NAME                    = OBS_052_PHA                                        
+ ROWS                    = 490                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS052_PHA_TABLE                                   
+                                                                              
+/* For Observation 053 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS053_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",21720061 <BYTES>)         
+OBJECT                   = OBS053_PHA_TABLE                                   
+ NAME                    = OBS_053_PHA                                        
+ ROWS                    = 497                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS053_PHA_TABLE                                   
+                                                                              
+/* For Observation 054 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS054_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",22131545 <BYTES>)         
+OBJECT                   = OBS054_PHA_TABLE                                   
+ NAME                    = OBS_054_PHA                                        
+ ROWS                    = 496                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS054_PHA_TABLE                                   
+                                                                              
+/* For Observation 055 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS055_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",22542205 <BYTES>)         
+OBJECT                   = OBS055_PHA_TABLE                                   
+ NAME                    = OBS_055_PHA                                        
+ ROWS                    = 482                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS055_PHA_TABLE                                   
+                                                                              
+/* For Observation 056 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS056_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",22941329 <BYTES>)         
+OBJECT                   = OBS056_PHA_TABLE                                   
+ NAME                    = OBS_056_PHA                                        
+ ROWS                    = 493                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS056_PHA_TABLE                                   
+                                                                              
+/* For Observation 057 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS057_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",23349517 <BYTES>)         
+OBJECT                   = OBS057_PHA_TABLE                                   
+ NAME                    = OBS_057_PHA                                        
+ ROWS                    = 489                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS057_PHA_TABLE                                   
+                                                                              
+/* For Observation 058 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS058_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",23754409 <BYTES>)         
+OBJECT                   = OBS058_PHA_TABLE                                   
+ NAME                    = OBS_058_PHA                                        
+ ROWS                    = 483                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS058_PHA_TABLE                                   
+                                                                              
+/* For Observation 059 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS059_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",24154357 <BYTES>)         
+OBJECT                   = OBS059_PHA_TABLE                                   
+ NAME                    = OBS_059_PHA                                        
+ ROWS                    = 489                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS059_PHA_TABLE                                   
+                                                                              
+/* For Observation 060 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS060_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",24559249 <BYTES>)         
+OBJECT                   = OBS060_PHA_TABLE                                   
+ NAME                    = OBS_060_PHA                                        
+ ROWS                    = 489                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS060_PHA_TABLE                                   
+                                                                              
+/* For Observation 061 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS061_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",24964141 <BYTES>)         
+OBJECT                   = OBS061_PHA_TABLE                                   
+ NAME                    = OBS_061_PHA                                        
+ ROWS                    = 496                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS061_PHA_TABLE                                   
+                                                                              
+/* For Observation 062 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS062_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",25374801 <BYTES>)         
+OBJECT                   = OBS062_PHA_TABLE                                   
+ NAME                    = OBS_062_PHA                                        
+ ROWS                    = 505                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS062_PHA_TABLE                                   
+                                                                              
+/* For Observation 063 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS063_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",25792877 <BYTES>)         
+OBJECT                   = OBS063_PHA_TABLE                                   
+ NAME                    = OBS_063_PHA                                        
+ ROWS                    = 491                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS063_PHA_TABLE                                   
+                                                                              
+/* For Observation 064 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS064_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",26199417 <BYTES>)         
+OBJECT                   = OBS064_PHA_TABLE                                   
+ NAME                    = OBS_064_PHA                                        
+ ROWS                    = 491                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS064_PHA_TABLE                                   
+                                                                              
+/* For Observation 065 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS065_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",26605957 <BYTES>)         
+OBJECT                   = OBS065_PHA_TABLE                                   
+ NAME                    = OBS_065_PHA                                        
+ ROWS                    = 477                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS065_PHA_TABLE                                   
+                                                                              
+/* For Observation 066 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS066_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",27000961 <BYTES>)         
+OBJECT                   = OBS066_PHA_TABLE                                   
+ NAME                    = OBS_066_PHA                                        
+ ROWS                    = 488                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS066_PHA_TABLE                                   
+                                                                              
+/* For Observation 067 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS067_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",27405029 <BYTES>)         
+OBJECT                   = OBS067_PHA_TABLE                                   
+ NAME                    = OBS_067_PHA                                        
+ ROWS                    = 501                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS067_PHA_TABLE                                   
+                                                                              
+/* For Observation 068 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS068_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",27819809 <BYTES>)         
+OBJECT                   = OBS068_PHA_TABLE                                   
+ NAME                    = OBS_068_PHA                                        
+ ROWS                    = 490                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS068_PHA_TABLE                                   
+                                                                              
+/* For Observation 069 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS069_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",28225525 <BYTES>)         
+OBJECT                   = OBS069_PHA_TABLE                                   
+ NAME                    = OBS_069_PHA                                        
+ ROWS                    = 492                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS069_PHA_TABLE                                   
+                                                                              
+/* For Observation 070 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS070_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",28632889 <BYTES>)         
+OBJECT                   = OBS070_PHA_TABLE                                   
+ NAME                    = OBS_070_PHA                                        
+ ROWS                    = 495                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS070_PHA_TABLE                                   
+                                                                              
+/* For Observation 071 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS071_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",29042725 <BYTES>)         
+OBJECT                   = OBS071_PHA_TABLE                                   
+ NAME                    = OBS_071_PHA                                        
+ ROWS                    = 492                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS071_PHA_TABLE                                   
+                                                                              
+/* For Observation 072 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS072_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",29450089 <BYTES>)         
+OBJECT                   = OBS072_PHA_TABLE                                   
+ NAME                    = OBS_072_PHA                                        
+ ROWS                    = 478                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS072_PHA_TABLE                                   
+                                                                              
+/* For Observation 073 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS073_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",29845917 <BYTES>)         
+OBJECT                   = OBS073_PHA_TABLE                                   
+ NAME                    = OBS_073_PHA                                        
+ ROWS                    = 497                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS073_PHA_TABLE                                   
+                                                                              
+/* For Observation 074 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS074_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",30257401 <BYTES>)         
+OBJECT                   = OBS074_PHA_TABLE                                   
+ NAME                    = OBS_074_PHA                                        
+ ROWS                    = 492                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS074_PHA_TABLE                                   
+                                                                              
+/* For Observation 075 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS075_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",30664765 <BYTES>)         
+OBJECT                   = OBS075_PHA_TABLE                                   
+ NAME                    = OBS_075_PHA                                        
+ ROWS                    = 507                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS075_PHA_TABLE                                   
+                                                                              
+/* For Observation 076 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS076_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",31084489 <BYTES>)         
+OBJECT                   = OBS076_PHA_TABLE                                   
+ NAME                    = OBS_076_PHA                                        
+ ROWS                    = 509                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS076_PHA_TABLE                                   
+                                                                              
+/* For Observation 077 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS077_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",31505861 <BYTES>)         
+OBJECT                   = OBS077_PHA_TABLE                                   
+ NAME                    = OBS_077_PHA                                        
+ ROWS                    = 486                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS077_PHA_TABLE                                   
+                                                                              
+/* For Observation 078 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS078_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",31908281 <BYTES>)         
+OBJECT                   = OBS078_PHA_TABLE                                   
+ NAME                    = OBS_078_PHA                                        
+ ROWS                    = 489                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS078_PHA_TABLE                                   
+                                                                              
+/* For Observation 079 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS079_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",32313173 <BYTES>)         
+OBJECT                   = OBS079_PHA_TABLE                                   
+ NAME                    = OBS_079_PHA                                        
+ ROWS                    = 493                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS079_PHA_TABLE                                   
+                                                                              
+/* For Observation 080 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS080_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",32721361 <BYTES>)         
+OBJECT                   = OBS080_PHA_TABLE                                   
+ NAME                    = OBS_080_PHA                                        
+ ROWS                    = 486                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS080_PHA_TABLE                                   
+                                                                              
+/* For Observation 081 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS081_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",33123781 <BYTES>)         
+OBJECT                   = OBS081_PHA_TABLE                                   
+ NAME                    = OBS_081_PHA                                        
+ ROWS                    = 490                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS081_PHA_TABLE                                   
+                                                                              
+/* For Observation 082 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS082_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",33529497 <BYTES>)         
+OBJECT                   = OBS082_PHA_TABLE                                   
+ NAME                    = OBS_082_PHA                                        
+ ROWS                    = 493                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS082_PHA_TABLE                                   
+                                                                              
+/* For Observation 083 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS083_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",33937685 <BYTES>)         
+OBJECT                   = OBS083_PHA_TABLE                                   
+ NAME                    = OBS_083_PHA                                        
+ ROWS                    = 487                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS083_PHA_TABLE                                   
+                                                                              
+/* For Observation 084 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS084_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",34340929 <BYTES>)         
+OBJECT                   = OBS084_PHA_TABLE                                   
+ NAME                    = OBS_084_PHA                                        
+ ROWS                    = 493                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS084_PHA_TABLE                                   
+                                                                              
+/* For Observation 085 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS085_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",34749117 <BYTES>)         
+OBJECT                   = OBS085_PHA_TABLE                                   
+ NAME                    = OBS_085_PHA                                        
+ ROWS                    = 507                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS085_PHA_TABLE                                   
+                                                                              
+/* For Observation 086 */                                                     
+                                                                              
+  /* PHA Section */                                                           
+                                                                              
+^OBS086_PHA_TABLE        =                                                    
+             ("RAD_RDR_2020_330_18_13_2953_V00.TXT",35168841 <BYTES>)         
+OBJECT                   = OBS086_PHA_TABLE                                   
+ NAME                    = OBS_086_PHA                                        
+ ROWS                    = 499                                                
+ ^STRUCTURE              = "PHA_TAB.FMT"  /* Structure of PHA Tables */       
+END_OBJECT               = OBS086_PHA_TABLE                                   
+                                                                              
+END                                                                           
