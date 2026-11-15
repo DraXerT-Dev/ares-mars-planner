@@ -1,0 +1,12 @@
+.git/
+.venv/
+**/__pycache__/
+**/.pytest_cache/
+**/.ruff_cache/
+frontend/node_modules/
+frontend/dist/
+datos_nasa/mars_data/ortho/
+datos_nasa/mars_data/rems/
+datos_nasa/mars_data/route/MSL_traverse.json
+datos_nasa/mars_data/route/MSL_waypoints_current.json
+datos_nasa/mars_data/route/MSL_waypoints_legend.csv

@@ -145,3 +145,26 @@ def test_terrain_loader_uses_georeferenced_dtm_and_uniform_radiation(tmp_path):
     assert terrain["lat_min"] == pytest.approx(dtm.lat_min)
     assert terrain["lon_este"] == pytest.approx(dtm.lon_este)
     assert np.allclose(terrain["radiacion"], 0.1)
+
+
+def test_load_hirise_dtm_crops_region_before_calculating_slope(tmp_path):
+    ruta, _ = _dtm_plano_con_rampa(tmp_path)
+    full_dtm = load_hirise_dtm(ruta)
+    row_step = (full_dtm.lat_max - full_dtm.lat_min) / (full_dtm.lineas - 1)
+    col_step = (full_dtm.lon_este - full_dtm.lon_oeste) / (full_dtm.muestras - 1)
+    region = (
+        full_dtm.lat_max - 30.25 * row_step,
+        full_dtm.lat_max - 10.25 * row_step,
+        full_dtm.lon_oeste + 40.25 * col_step,
+        full_dtm.lon_oeste + 470.25 * col_step,
+    )
+
+    cropped_dtm = load_hirise_dtm(ruta, region)
+
+    assert cropped_dtm.lineas < full_dtm.lineas
+    assert cropped_dtm.muestras < full_dtm.muestras
+    full_grid = full_dtm.muestrear((12, 20), region)
+    cropped_grid = cropped_dtm.muestrear((12, 20), region)
+    assert np.allclose(cropped_grid["dem"], full_grid["dem"], atol=1e-4)
+    assert np.allclose(cropped_grid["pendiente_deg"], full_grid["pendiente_deg"], atol=1e-4)
+    assert np.array_equal(cropped_grid["valido"], full_grid["valido"])

@@ -38,6 +38,19 @@ Set-Location ..
 python -m uvicorn ares.main:app --app-dir .\backend\src --host 0.0.0.0 --port 8000
 ```
 
+## Publicar una demo gratuita en Render
+
+El archivo `render.yaml` define un servicio web Free que construye el frontend y
+la API desde el repositorio privado y publica una URL `onrender.com`. En Render,
+conecta GitHub, concede acceso a este repositorio y crea un Blueprint desde él;
+confirma el plan **Free** antes de desplegar.
+
+La imagen de despliegue incluye el DTM, los waypoints y RAD usados por la app;
+omite REMS y los rásteres fuente que no hacen falta en ejecución. Render Free
+dispone de 512 MB de RAM y suspende el servicio tras 15 minutos sin tráfico, por
+lo que la primera visita posterior puede tardar y el despliegue debe verificarse
+antes de compartir el enlace.
+
 ## Arquitectura
 
 La aplicación vive en `backend/src/ares` y separa API, servicios, dominio e

@@ -22,7 +22,7 @@ def _load_terrain_from_dtm(
     muestran como contexto temporal, pero no se interpolan ni cambian el coste
     espacial del A*.
     """
-    dtm = load_hirise_dtm(ruta_dtm)
+    dtm = load_hirise_dtm(ruta_dtm, region_dtm)
     grids = dtm.muestrear(tamano, region_dtm)
 
     dem = grids["dem"]

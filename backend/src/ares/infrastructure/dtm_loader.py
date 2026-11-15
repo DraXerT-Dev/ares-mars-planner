@@ -10,6 +10,7 @@ Referencia del producto usado:
   1,0118 m/píxel, equirectangular planetocéntrica, centro 137,39°E.
 """
 
+import math
 import re
 from dataclasses import dataclass
 from functools import lru_cache
@@ -178,7 +179,10 @@ class HiRiseDtm:
 
 
 @lru_cache(maxsize=4)
-def _load_cached(ruta: str) -> HiRiseDtm:
+def _load_cached(
+    ruta: str,
+    region: tuple[float, float, float, float] | None,
+) -> HiRiseDtm:
     path = Path(ruta)
     label = parse_pds3_label(path)
 
@@ -204,14 +208,6 @@ def _load_cached(ruta: str) -> HiRiseDtm:
         raise ValueError(f"Puntero ^IMAGE inválido: {image_record}.")
 
     image_offset = (image_record - 1) * record_bytes
-    datos = np.fromfile(path, dtype=dtype, count=lineas * muestras, offset=image_offset)
-    if datos.size != lineas * muestras:
-        raise ValueError(f"{path.name} incompleto: {datos.size} de {lineas * muestras} valores.")
-    elevacion = datos.reshape(lineas, muestras).astype(np.float32, copy=False)
-    scaling_factor = _as_float(label, "SCALING_FACTOR", default=1.0)
-    value_offset = _as_float(label, "OFFSET", default=0.0)
-    if scaling_factor != 1.0 or value_offset != 0.0:
-        elevacion = elevacion * np.float32(scaling_factor) + np.float32(value_offset)
 
     projection_type = label.get("MAP_PROJECTION_TYPE", "").strip('"')
     if projection_type != "EQUIRECTANGULAR":
@@ -221,11 +217,63 @@ def _load_cached(ruta: str) -> HiRiseDtm:
     line_offset = _as_float(label, "LINE_PROJECTION_OFFSET")
     sample_offset = _as_float(label, "SAMPLE_PROJECTION_OFFSET")
     escala_m_px = _as_float(label, "MAP_SCALE")
+    lat_step_deg = np.degrees(escala_m_px / _MARS_RADIUS_M)
     lat_max = center_lat + np.degrees((line_offset - 1.0) * escala_m_px / _MARS_RADIUS_M)
     lat_min = center_lat + np.degrees((line_offset - lineas) * escala_m_px / _MARS_RADIUS_M)
     longitude_scale = _MARS_RADIUS_M * np.cos(np.radians(center_lat))
+    lon_step_deg = np.degrees(escala_m_px / longitude_scale)
     lon_oeste = center_lon + np.degrees((1.0 - sample_offset) * escala_m_px / longitude_scale)
     lon_este = center_lon + np.degrees((muestras - sample_offset) * escala_m_px / longitude_scale)
+
+    fila0, fila1 = 0, lineas
+    columna0, columna1 = 0, muestras
+    if region is not None:
+        region_lat_min, region_lat_max, region_lon_oeste, region_lon_este = region
+        if not all(math.isfinite(value) for value in region):
+            raise ValueError("La región del DTM debe contener coordenadas finitas.")
+        if not (
+            lat_min <= region_lat_min < region_lat_max <= lat_max
+            and lon_oeste <= region_lon_oeste < region_lon_este <= lon_este
+        ):
+            raise ValueError("La región solicitada está fuera de la cobertura del DTM.")
+
+        fila_inicio = (lat_max - region_lat_max) / (lat_max - lat_min) * (lineas - 1)
+        fila_final = (lat_max - region_lat_min) / (lat_max - lat_min) * (lineas - 1)
+        columna_inicio = (
+            (region_lon_oeste - lon_oeste) / (lon_este - lon_oeste) * (muestras - 1)
+        )
+        columna_final = (
+            (region_lon_este - lon_oeste) / (lon_este - lon_oeste) * (muestras - 1)
+        )
+        fila0 = max(0, math.floor(fila_inicio) - 1)
+        fila1 = min(lineas, math.ceil(fila_final) + 2)
+        columna0 = max(0, math.floor(columna_inicio) - 1)
+        columna1 = min(muestras, math.ceil(columna_final) + 2)
+
+        if record_bytes != muestras * np.dtype(dtype).itemsize:
+            raise ValueError(
+                f"{path.name} contiene bytes de relleno por fila; no se puede recortar por ventana."
+            )
+        source = np.memmap(
+            path,
+            dtype=dtype,
+            mode="r",
+            offset=image_offset,
+            shape=(lineas, muestras),
+        )
+        elevacion = np.asarray(source[fila0:fila1, columna0:columna1], dtype=np.float32).copy()
+        del source
+    else:
+        datos = np.fromfile(path, dtype=dtype, count=lineas * muestras, offset=image_offset)
+        if datos.size != lineas * muestras:
+            raise ValueError(f"{path.name} incompleto: {datos.size} de {lineas * muestras} valores.")
+        elevacion = datos.reshape(lineas, muestras).astype(np.float32, copy=False)
+
+    scaling_factor = _as_float(label, "SCALING_FACTOR", default=1.0)
+    value_offset = _as_float(label, "OFFSET", default=0.0)
+    if scaling_factor != 1.0 or value_offset != 0.0:
+        elevacion = elevacion * np.float32(scaling_factor) + np.float32(value_offset)
+
     val_min = _as_float(label, "VALID_MINIMUM", default=float("nan"))
     val_max = _as_float(label, "VALID_MAXIMUM", default=float("nan"))
 
@@ -236,14 +284,20 @@ def _load_cached(ruta: str) -> HiRiseDtm:
 
     # Pendiente en grados a escala nativa: gradiente de Sobel (m/m) con el
     # paso real en metros dado por MAP_SCALE.
-    latitudes = lat_max - np.arange(lineas, dtype=np.float32) * np.float32(
-        np.degrees(escala_m_px / _MARS_RADIUS_M)
-    )
+    latitudes = lat_max - np.arange(fila0, fila1, dtype=np.float32) * np.float32(lat_step_deg)
     x_scale = escala_m_px * np.cos(np.radians(latitudes))
     gx = cv2.Sobel(elevacion, cv2.CV_32F, 1, 0, ksize=3) / (8.0 * x_scale[:, None])
     gy = cv2.Sobel(elevacion, cv2.CV_32F, 0, 1, ksize=3) / (8.0 * escala_m_px)
     pendiente = np.degrees(np.arctan(np.hypot(gx, gy))).astype(np.float32)
     pendiente[~valido] = np.nan
+
+    if region is not None:
+        lat_max -= fila0 * lat_step_deg
+        lat_min = lat_max - (fila1 - fila0 - 1) * lat_step_deg
+        lon_oeste += columna0 * lon_step_deg
+        lon_este = lon_oeste + (columna1 - columna0 - 1) * lon_step_deg
+        lineas = fila1 - fila0
+        muestras = columna1 - columna0
 
     return HiRiseDtm(
         elevacion=elevacion,
@@ -258,6 +312,9 @@ def _load_cached(ruta: str) -> HiRiseDtm:
     )
 
 
-def load_hirise_dtm(path: str | Path) -> HiRiseDtm:
-    """Carga (con caché) un DTM HiRISE PDS3 y devuelve el modelo georreferenciado."""
-    return _load_cached(str(path))
+def load_hirise_dtm(
+    path: str | Path,
+    region: tuple[float, float, float, float] | None = None,
+) -> HiRiseDtm:
+    """Carga un DTM completo o una ventana geográfica y calcula pendientes a escala nativa."""
+    return _load_cached(str(path), region)
