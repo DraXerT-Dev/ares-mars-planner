@@ -22,8 +22,9 @@ npm.cmd install
 npm.cmd run dev
 ```
 
-Abre <http://127.0.0.1:5173>. Vite reenvía `/api` y `/assets` a FastAPI en el
-puerto 8000. Selecciona **Parada** y haz clic en el mapa, o añade un objetivo
+Abre <http://127.0.0.1:5173>. La portada presenta el proyecto, `/instrucciones`
+explica el flujo y `/planner` abre el mapa. Vite reenvía `/api` y `/assets` a
+FastAPI en el puerto 8000. Selecciona **Parada** y haz clic en el mapa, o añade un objetivo
 científico; luego pulsa **Calcular travesía**. La selección de puntos se hace en
 2D y **2D/3D** cambia la visualización. En 3D, arrastra para orbitar, usa la
 rueda para acercar o alejar y haz doble clic para restablecer la cámara. Cada

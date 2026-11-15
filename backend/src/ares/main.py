@@ -32,12 +32,23 @@ def create_app() -> FastAPI:
     app.mount("/assets", StaticFiles(directory=settings.data_dir), name="assets")
     app.mount("/frontend", StaticFiles(directory=settings.frontend_dist, check_dir=False), name="frontend")
 
-    @app.get("/", include_in_schema=False)
-    def index():
+    def frontend_index():
         index_file = settings.frontend_dist / "index.html"
         if not index_file.is_file():
             raise HTTPException(503, "Frontend React no compilado. Ejecuta npm run dev o npm run build.")
         return FileResponse(index_file)
+
+    @app.get("/", include_in_schema=False)
+    def index():
+        return frontend_index()
+
+    @app.get("/planner", include_in_schema=False)
+    def planner():
+        return frontend_index()
+
+    @app.get("/instrucciones", include_in_schema=False)
+    def instructions():
+        return frontend_index()
 
     return app
 

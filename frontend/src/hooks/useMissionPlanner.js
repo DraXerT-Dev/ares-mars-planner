@@ -2,9 +2,11 @@ import { useCallback, useEffect, useState } from "react";
 
 import { planMission } from "../api/aresApi";
 import { INITIAL_HABITAT, MAX_WAYPOINTS } from "../config/mission";
+import { useLanguage } from "../i18n";
 
 
 export function useMissionPlanner() {
+  const { t } = useLanguage();
   const [habitat, setHabitat] = useState(INITIAL_HABITAT);
   const [waypoints, setWaypoints] = useState([]);
   const [mode, setMode] = useState("habitat");
@@ -30,7 +32,7 @@ export function useMissionPlanner() {
 
   function addScientificStop(stop) {
     if (waypoints.length >= MAX_WAYPOINTS) {
-      setNotice(`La misión admite un máximo de ${MAX_WAYPOINTS} paradas.`);
+      setNotice(t.maxStops);
       return;
     }
     setMode("waypoint");
@@ -42,7 +44,7 @@ export function useMissionPlanner() {
   function selectMapPoint(point) {
     if (mode === "habitat") setHabitat(point);
     else if (waypoints.length >= MAX_WAYPOINTS) {
-      setNotice(`La misión admite un máximo de ${MAX_WAYPOINTS} paradas.`);
+      setNotice(t.maxStops);
       return false;
     } else setWaypoints(current => [...current, point]);
     setSelectedStop(null);
@@ -57,14 +59,14 @@ export function useMissionPlanner() {
 
   async function calculateRoute() {
     if (!waypoints.length) {
-      setNotice("Añade al menos una parada para calcular la travesía.");
+      setNotice(t.addStopFirst);
       return;
     }
     setBusy(true);
     try {
       setRoute(await planMission({ habitat, waypoints, tormenta_solar: storm }));
     } catch (error) {
-      setNotice(error.message || "No se pudo conectar con el planificador.");
+      setNotice(error.message || t.plannerConnection);
     } finally {
       setBusy(false);
     }
