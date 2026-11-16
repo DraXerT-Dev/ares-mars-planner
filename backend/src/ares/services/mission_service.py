@@ -88,7 +88,7 @@ class MissionService:
                 terrain = self._terrain_service.terrain
                 mass = float(reference_segment.get("masa_astronauta_kg", 180.0))
                 storm = bool(result.get("alerta_tormenta_solar", False))
-                for start, end in zip(points[:alert_index], points[1 : alert_index + 1]):
+                for start, end in zip(points[:alert_index], points[1 : alert_index + 1]):  # noqa: RUF007
                     normalized_distance = math.hypot(end[0] - start[0], end[1] - start[1])
                     _, oxygen_spent, _, _ = calculate_step_cost(
                         start, end, normalized_distance, terrain, mass, storm
