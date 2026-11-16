@@ -14,7 +14,11 @@ optimización de paradas científicas y simulaciones de recursos y evacuación.
 > Proyecto desarrollado para **NASA Space Apps Challenge 2026** ·
 > *Interplanetary Survival Guide: Martian Map*.
 
-### [Abrir demo en vivo](https://ares-mars-planner.onrender.com/)
+### [▶ Abrir demo en vivo](https://ares-mars-planner.onrender.com/)
+
+### 🎬 Video Pitch (29 s)
+
+https://github.com/DraXerT-Dev/ares-mars-planner/raw/main/frontend/public/ares-space-apps-pitch.mp4
 
 ![Portada de ARES](docs/images/ares-home.png)
 
