@@ -247,3 +247,65 @@ def load_rad_dose_observations(directory: str | Path) -> dict:
             "no es un mapa ni se incorpora al coste de ruta."
         ),
     }
+
+
+def _martian_season(solar_longitude_deg: float) -> str:
+    """Calcula la estación marciana en el cráter Gale (hemisferio sur, ~4.6°S)."""
+    ls = solar_longitude_deg % 360.0
+    if 0 <= ls < 90:
+        return "Otoño austral"
+    if 90 <= ls < 180:
+        return "Invierno austral"
+    if 180 <= ls < 270:
+        return "Primavera austral"
+    return "Verano austral"
+
+
+def load_rems_observations(directory: str | Path) -> dict:
+    """Resume los registros disponibles de la estación meteorológica REMS de Curiosity."""
+    directory = Path(directory)
+    labels = sorted(directory.glob("*.LBL"))
+    if not labels:
+        raise FileNotFoundError(f"No se encontraron labels REMS en {directory}.")
+
+    records: list[dict] = []
+    for label_path in labels:
+        text = label_path.read_text(encoding="ascii", errors="replace")
+        sol_match = re.search(r"^\s*PLANET_DAY_NUMBER\s*=\s*(\d+)", text, re.MULTILINE)
+        if not sol_match:
+            continue
+        sol = int(sol_match.group(1))
+
+        ls_match = re.search(r"^\s*SOLAR_LONGITUDE\s*=\s*([0-9.]+)", text, re.MULTILINE)
+        ls = float(ls_match.group(1)) if ls_match else 0.0
+
+        lmst_match = re.search(r'^\s*MSL:LOCAL_MEAN_SOLAR_TIME\s*=\s*"([^"]+)"', text, re.MULTILINE)
+        lmst = lmst_match.group(1) if lmst_match else None
+
+        records_match = re.search(r"^\s*FILE_RECORDS\s*=\s*(\d+)", text, re.MULTILINE)
+        num_records = int(records_match.group(1)) if records_match else 0
+
+        prod_match = re.search(r'^\s*PRODUCT_ID\s*=\s*"([^"]+)"', text, re.MULTILINE)
+        prod_id = prod_match.group(1) if prod_match else label_path.stem
+
+        records.append({
+            "sol": sol,
+            "estacion": _martian_season(ls),
+            "solar_longitude_deg": round(ls, 2),
+            "hora_solar_local": lmst,
+            "registros_adquisicion": num_records,
+            "producto": prod_id,
+            "archivo": label_path.name,
+        })
+
+    records.sort(key=lambda item: item["sol"])
+    return {
+        "instrumento": "REMS (Rover Environmental Monitoring Station)",
+        "fuente": "NASA Planetary Data System (PDS) / Mars Science Laboratory",
+        "observaciones": records,
+        "advertencia": (
+            "Datos de telemetría ambiental del rover Curiosity en Gale. "
+            "Corresponden a adquisiciones EDR de demostración para contextualizar "
+            "el ciclo temporal y estacional marciano."
+        ),
+    }

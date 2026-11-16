@@ -1,3 +1,4 @@
+import logging
 from pathlib import Path
 
 import cv2
@@ -5,6 +6,8 @@ import numpy as np
 
 from ares.domain.models import Terrain
 from ares.infrastructure.dtm_loader import load_hirise_dtm
+
+logger = logging.getLogger(__name__)
 
 # Umbral de pendiente para marcar celda intransitable (coincide con el loader
 # de imágenes de demostración).
@@ -87,7 +90,10 @@ def load_terrain_layers(
     (JPEG visuales) se ignoran porque corresponden a otra zona sin alinear.
     """
     if ruta_dtm is not None and Path(ruta_dtm).is_file():
-        return _load_terrain_from_dtm(ruta_dtm, tamano, region_dtm)
+        try:
+            return _load_terrain_from_dtm(ruta_dtm, tamano, region_dtm)
+        except (KeyError, ValueError, OSError) as error:
+            logger.warning("No se pudo cargar el DTM HiRISE (%s); usando terreno alternativo.", error)
     if ruta_dem is None:
         height, width = tamano
         y, x = np.ogrid[:height, :width]

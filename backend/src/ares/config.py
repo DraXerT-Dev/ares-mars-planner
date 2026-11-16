@@ -37,6 +37,10 @@ class Settings:
         return self.data_dir / "mars_data" / "rad"
 
     @property
+    def rems_data_dir(self) -> Path:
+        return self.data_dir / "mars_data" / "rems"
+
+    @property
     def frontend_dist(self) -> Path:
         return self.project_root / "frontend" / "dist"
 

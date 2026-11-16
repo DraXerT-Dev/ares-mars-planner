@@ -16,11 +16,12 @@ async function optionalData(path, fallbackMessage) {
 }
 
 export async function getInitialData() {
-  const [terrainResponse, stopsResponse, curiosityResult, radiationResult] = await Promise.all([
+  const [terrainResponse, stopsResponse, curiosityResult, radiationResult, remsResult] = await Promise.all([
     fetch("/api/terreno"),
     fetch("/api/paradas"),
     optionalData("/api/recorrido-curiosity", "No se pudo cargar el recorrido Curiosity."),
-    optionalData("/api/observaciones-rad", "No se pudieron cargar las mediciones RAD.")
+    optionalData("/api/observaciones-rad", "No se pudieron cargar las mediciones RAD."),
+    optionalData("/api/observaciones-rems", "No se pudieron cargar las observaciones REMS.")
   ]);
   if (!terrainResponse.ok || !stopsResponse.ok) {
     throw new Error("No se pudieron cargar las capas del terreno.");
@@ -34,7 +35,8 @@ export async function getInitialData() {
     stops,
     curiosity: curiosityResult.data,
     radiation: radiationResult.data,
-    dataWarnings: [curiosityResult.error, radiationResult.error].filter(Boolean)
+    rems: remsResult.data,
+    dataWarnings: [curiosityResult.error, radiationResult.error, remsResult.error].filter(Boolean)
   };
 }
 

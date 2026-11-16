@@ -19,6 +19,7 @@ function PlannerApp() {
   const [stops, setStops] = useState([]);
   const [curiosityRoute, setCuriosityRoute] = useState(null);
   const [radiationData, setRadiationData] = useState(null);
+  const [remsData, setRemsData] = useState(null);
   const [image, setImage] = useState(null);
   const [view, setView] = useState("2d");
   const [layers, setLayers] = useState({
@@ -49,7 +50,7 @@ function PlannerApp() {
     async function loadData() {
       try {
         const {
-          terrain: terrainData, stops: stopsData, curiosity, radiation, dataWarnings
+          terrain: terrainData, stops: stopsData, curiosity, radiation, rems, dataWarnings
         } = await getInitialData();
         const values = terrainData.elevacion.flat();
         if (!active) return;
@@ -58,6 +59,7 @@ function PlannerApp() {
         setStops(stopsData);
         setCuriosityRoute(curiosity);
         setRadiationData(radiation);
+        setRemsData(rems);
         if (dataWarnings.length) setNotice(dataWarnings.join(" "));
         const hasDtm = Boolean(terrainData.geografia);
         setLayers(current => ({ ...current, image: true, elevation: hasDtm }));
@@ -459,6 +461,23 @@ function PlannerApp() {
               </small>
             )}
           </section>
+          {remsData?.observaciones?.length > 0 && (
+            <section className="panel rad-card">
+              <span className="eyebrow">{t.remsStation}</span>
+              <h3>{t.remsDesc}</h3>
+              <div className="rad-observations">
+                {remsData.observaciones.map(item => (
+                  <div className="rad-observation" key={item.sol}>
+                    <span><b>SOL {String(item.sol).padStart(4, "0")}</b><small>{item.estacion} (Ls {item.solar_longitude_deg}°)</small></span>
+                    <strong>{item.registros_adquisicion} {t.remsRecords}</strong>
+                  </div>
+                ))}
+              </div>
+              <p className="rad-note">
+                {remsData.advertencia}
+              </p>
+            </section>
+          )}
           <div className="rail-foot">{t.railFoot}</div>
         </aside>
       </main>

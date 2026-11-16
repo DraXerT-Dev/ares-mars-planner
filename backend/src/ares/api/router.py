@@ -5,7 +5,11 @@ from fastapi import APIRouter, Depends, HTTPException
 from ares.api.dependencies import get_mission_service, get_terrain_service
 from ares.api.schemas import EvacuationRequest, RouteRequest
 from ares.config import settings
-from ares.infrastructure.mars_data_loader import load_curiosity_route, load_rad_dose_observations
+from ares.infrastructure.mars_data_loader import (
+    load_curiosity_route,
+    load_rad_dose_observations,
+    load_rems_observations,
+)
 from ares.services.mission_service import MissionService
 from ares.services.terrain_service import TerrainService
 
@@ -71,6 +75,14 @@ def rad_observations() -> dict:
         return load_rad_dose_observations(settings.rad_data_dir)
     except (FileNotFoundError, ValueError) as error:
         raise HTTPException(503, f"No se pudieron cargar las mediciones RAD: {error}") from error
+
+
+@router.get("/observaciones-rems")
+def rems_observations() -> dict:
+    try:
+        return load_rems_observations(settings.rems_data_dir)
+    except (FileNotFoundError, ValueError) as error:
+        raise HTTPException(503, f"No se pudieron cargar las observaciones REMS: {error}") from error
 
 
 @router.post("/calcular-ruta")

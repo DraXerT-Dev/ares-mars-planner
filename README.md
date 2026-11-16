@@ -1,10 +1,11 @@
 # ARES · Martian EVA Survival Planner
 
+[![CI](https://github.com/DraXerT-Dev/ares-mars-planner/actions/workflows/ci.yml/badge.svg)](https://github.com/DraXerT-Dev/ares-mars-planner/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?logo=fastapi&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=111)
 ![NASA Open Data](https://img.shields.io/badge/data-NASA%20Open%20Data-FC3D21)
-![Tests](https://img.shields.io/badge/tests-28%20passing-62C46C)
+![Tests](https://img.shields.io/badge/tests-29%20passing-62C46C)
 
 **ARES** es un planificador interactivo de caminatas extravehiculares (EVA) para
 el cráter Gale. Integra terreno e imágenes de NASA con navegación 2D/3D,
@@ -49,6 +50,7 @@ destinos, calcular una travesía y comprobar que existe una ruta de regreso.
 | Imagen orbital | Ortoimagen HiRISE del mismo par estéreo | Base visual alineada con el DTM |
 | Recorrido | [NASA MMGIS · Curiosity/MSL](https://mars.nasa.gov/msl-map/) | 132 waypoints del rover dentro del recorte |
 | Radiación | [MSL RAD RDR · NASA PDS](https://pds-ppi.igpp.ucla.edu/data/MSL-M-RAD-3-RDR-V1.0/) | Contexto temporal de dosis B/E por sol |
+| Meteorología | [MSL REMS EDR · NASA PDS](https://pds-atmospheres.nmsu.edu/data_and_services/atmospheres_data/MARS/curiosity/rems.html) | Ciclo estacional marciano (Ls), soles y telemetría ambiental |
 
 El área de trabajo cubre aproximadamente **4 × 4 km**, remuestreada a una
 cuadrícula de 200 × 200 celdas (~20 m/celda). La pendiente se calcula primero
@@ -125,7 +127,7 @@ npm.cmd test
 npm.cmd run build
 ```
 
-Estado verificado: **24 pruebas de backend + 4 pruebas de frontend aprobadas**.
+Estado verificado: **25 pruebas de backend + 4 pruebas de frontend aprobadas (29 en total)**.
 
 ## Despliegue
 
@@ -146,8 +148,7 @@ operaciones reales**.
 - La capa espacial de radiación es uniforme y provisional.
 - Oxígeno, fricción, tiempo de marcha y umbrales de seguridad son modelos
   experimentales del prototipo.
-- REMS permanece documentado pero no integrado porque las muestras locales no
-  incluyen el formato necesario para interpretar rigurosamente sus 92 columnas.
+- REMS se presenta como metadatos de telemetría y ciclo estacional marciano (longitud solar Ls y soles muestreados); las series temporales de 92 columnas no se interpolan localmente.
 
 Estas distinciones también aparecen dentro de la interfaz para evitar confundir
 observaciones científicas con estimaciones del modelo.

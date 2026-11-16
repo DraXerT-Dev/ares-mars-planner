@@ -5,6 +5,7 @@ import pytest
 from ares.infrastructure.mars_data_loader import (
     load_curiosity_route,
     load_rad_dose_observations,
+    load_rems_observations,
 )
 
 
@@ -128,3 +129,24 @@ def test_rad_loader_reports_medians_and_unlocated_observations(tmp_path):
         "source": "RAD_RDR_missing.LBL",
         "reason": "El label no contiene campos TOT_DOSE_B/E.",
     }]
+
+
+def test_rems_loader_parses_labels_and_seasons(tmp_path):
+    label_content = (
+        "PDS_VERSION_ID = PDS3\n"
+        "PLANET_DAY_NUMBER = 250\n"
+        'MSL:LOCAL_MEAN_SOLAR_TIME = "Sol-00250M14:20:00"\n'
+        "SOLAR_LONGITUDE = 303.75\n"
+        "FILE_RECORDS = 500\n"
+        'PRODUCT_ID = "RME_SAMPLE"\n'
+    )
+    (tmp_path / "RME_TEST.LBL").write_text(label_content, encoding="ascii")
+
+    res = load_rems_observations(tmp_path)
+    assert len(res["observaciones"]) == 1
+    obs = res["observaciones"][0]
+    assert obs["sol"] == 250
+    assert obs["estacion"] == "Verano austral"
+    assert obs["solar_longitude_deg"] == 303.75
+    assert obs["registros_adquisicion"] == 500
+    assert obs["producto"] == "RME_SAMPLE"

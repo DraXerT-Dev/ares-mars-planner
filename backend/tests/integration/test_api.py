@@ -10,6 +10,9 @@ def test_health_and_reference_data():
         stops = client.get("/api/paradas")
         assert stops.status_code == 200
         assert len(stops.json()) == 3
+        rems = client.get("/api/observaciones-rems")
+        assert rems.status_code == 200
+        assert "observaciones" in rems.json()
 
 
 def test_terrain_contract():
