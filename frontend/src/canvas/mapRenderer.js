@@ -2,6 +2,69 @@ import { getGridDimensions } from "./coordinates";
 import { drawIsometric } from "./isometricRenderer";
 
 
+export function createDemColorCanvas(terrain) {
+  if (!terrain?.elevacion?.length) return null;
+  const rows = terrain.elevacion.length;
+  const columns = terrain.elevacion[0].length;
+  const canvas = document.createElement("canvas");
+  canvas.width = columns;
+  canvas.height = rows;
+  const ctx = canvas.getContext("2d");
+  const imgData = ctx.createImageData(columns, rows);
+  const data = imgData.data;
+
+  const range = terrain.elevationRange || [-4500, -3500];
+  const minElev = range[0];
+  const maxElev = range[1];
+  const span = Math.max(1, maxElev - minElev);
+
+  function interpolateColor(t) {
+    const val = Math.max(0, Math.min(1, t));
+    let r, g, b;
+    if (val < 0.25) {
+      const f = val / 0.25;
+      r = 20 + f * 15;
+      g = 50 + f * 95;
+      b = 130 + f * 20;
+    } else if (val < 0.5) {
+      const f = (val - 0.25) / 0.25;
+      r = 35 + f * 45;
+      g = 145 + f * 35;
+      b = 150 - f * 70;
+    } else if (val < 0.75) {
+      const f = (val - 0.5) / 0.25;
+      r = 80 + f * 130;
+      g = 180 - f * 10;
+      b = 80 - f * 20;
+    } else {
+      const f = (val - 0.75) / 0.25;
+      r = 210 - f * 40;
+      g = 170 - f * 100;
+      b = 60 - f * 15;
+    }
+    return [Math.round(r), Math.round(g), Math.round(b)];
+  }
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < columns; c++) {
+      const elev = terrain.elevacion[r][c];
+      const norm = (elev - minElev) / span;
+      const [cr, cg, cb] = interpolateColor(norm);
+      const idx = (r * columns + c) * 4;
+      const isImpassable = terrain.intransitable && terrain.intransitable[r][c];
+      const shade = isImpassable ? 0.72 : 1.0;
+
+      data[idx] = Math.round(cr * shade);
+      data[idx + 1] = Math.round(cg * shade);
+      data[idx + 2] = Math.round(cb * shade);
+      data[idx + 3] = 255;
+    }
+  }
+  ctx.putImageData(imgData, 0, 0);
+  return canvas;
+}
+
+
 function gridToScreen(point, geometry, terrain) {
   const { rows, columns } = getGridDimensions(terrain);
   return [

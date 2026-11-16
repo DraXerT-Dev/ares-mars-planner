@@ -4,7 +4,7 @@ import "../../static/styles.css";
 import { getInitialData } from "./api/aresApi";
 import hiriseOrthoTile from "./assets/hirise_ortho_tile.png";
 import { eventToGridPoint } from "./canvas/coordinates";
-import { drawMap } from "./canvas/mapRenderer";
+import { drawMap, createDemColorCanvas } from "./canvas/mapRenderer";
 import { DEFAULT_ORBIT } from "./canvas/isometricRenderer";
 import { drawProfile } from "./canvas/profileRenderer";
 import { LayerToggle, Metric, SectionTitle, Segment } from "./components/MissionUi";
@@ -78,6 +78,11 @@ function PlannerApp() {
   useEffect(() => {
     if (!terrain) return undefined;
     let active = true;
+    if (mapTexture === "dem") {
+      const demCanvas = createDemColorCanvas(terrain);
+      if (active && demCanvas) setImage(demCanvas);
+      return () => { active = false; };
+    }
     const hasDtm = Boolean(terrain.geografia);
     const reference = new Image();
     reference.onload = () => {
@@ -86,13 +91,7 @@ function PlannerApp() {
     reference.onerror = () => {
       if (active) setNotice("No se cargó la textura seleccionada; se mostrará el relieve sintético.");
     };
-    if (mapTexture === "hirise") {
-      reference.src = hasDtm ? hiriseOrthoTile : "/assets/optica_hirise.jpg";
-    } else if (mapTexture === "monte_sharp") {
-      reference.src = "/assets/optica_hirise.jpg";
-    } else if (mapTexture === "dem") {
-      reference.src = "/assets/dem_monte_sharp.jpg";
-    }
+    reference.src = hasDtm ? hiriseOrthoTile : "/assets/optica_hirise.jpg";
     return () => { active = false; };
   }, [mapTexture, terrain]);
 
@@ -364,9 +363,8 @@ function PlannerApp() {
               <div className="map-title"><span className="eyebrow">{t.surfaceMars}</span><h2>{hasGeoreferencedDtm ? t.hiriseCrop : "Mount Sharp"} <span>·</span> {t.galeCrater}</h2></div>
               <div className="map-actions">
                 <div className="view-switch texture-switch" role="group" aria-label="Fondo del mapa">
-                  <button className={`view-button ${mapTexture === "hirise" ? "active" : ""}`} onClick={() => setMapTexture("hirise")} title="HiRISE Ortoimagen">🛰️ {t.textureHirise}</button>
-                  <button className={`view-button ${mapTexture === "monte_sharp" ? "active" : ""}`} onClick={() => setMapTexture("monte_sharp")} title="Monte Sharp Óptico">🏔️ {t.textureMonteSharp}</button>
-                  <button className={`view-button ${mapTexture === "dem" ? "active" : ""}`} onClick={() => setMapTexture("dem")} title="Topografía DEM Falso Color">🗺️ {t.textureDem}</button>
+                  <button className={`view-button ${mapTexture === "hirise" ? "active" : ""}`} onClick={() => setMapTexture("hirise")} title="HiRISE Ortoimagen · Dunas de Bagnold">🛰️ {t.textureHirise}</button>
+                  <button className={`view-button ${mapTexture === "dem" ? "active" : ""}`} onClick={() => setMapTexture("dem")} title="Topografía DEM Hipsométrica · MOLA/NASA">🗺️ {t.textureDem}</button>
                 </div>
                 <div className="view-switch" role="group" aria-label={t.viewMap}>
                   <button className={`view-button ${view === "2d" ? "active" : ""}`} onClick={() => setView("2d")}>2D</button>
