@@ -16,6 +16,7 @@ RUN python -m pip install --no-cache-dir ./backend
 COPY datos_nasa/mars_data/dtm/DTEEC_040770_1755_039280_1755_A01.IMG ./datos_nasa/mars_data/dtm/
 COPY datos_nasa/mars_data/route/MSL_waypoints.json ./datos_nasa/mars_data/route/
 COPY datos_nasa/mars_data/rad/ ./datos_nasa/mars_data/rad/
+COPY datos_nasa/mars_data/rems/ ./datos_nasa/mars_data/rems/
 COPY datos_nasa/*.jpg ./datos_nasa/
 COPY --from=frontend-build /app/frontend/dist ./frontend/dist
 
