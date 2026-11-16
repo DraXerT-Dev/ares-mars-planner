@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ARES · NASA Space Apps Pitch Deck (7 Slides)</title>
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --card: #141820;
+      --orange: #ff955d;
+      --mint: #7de3d7;
+      --text: #f7f5ef;
+      --muted: #8c93a0;
+      --accent: #e58e26;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', -apple-system, sans-serif;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 32px;
+    }
+    .slide {
+      width: 960px;
+      height: 540px;
+      background: linear-gradient(135deg, #131720 0%, #0d1015 100%);
+      border: 1px solid rgba(255, 149, 93, 0.25);
+      border-radius: 16px;
+      padding: 44px 56px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.6);
+      page-break-after: always;
+    }
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 149, 93, 0.2);
+      padding-bottom: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--orange);
+    }
+    .slide-num {
+      font-size: 13px;
+      color: var(--mint);
+      font-family: monospace;
+      letter-spacing: 1px;
+    }
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+    }
+    h1 {
+      font-size: 40px;
+      line-height: 1.15;
+      color: #fff;
+    }
+    h2 {
+      font-size: 28px;
+      color: var(--orange);
+      margin-bottom: 8px;
+    }
+    p, li {
+      font-size: 17px;
+      line-height: 1.6;
+      color: #d1d5db;
+    }
+    ul {
+      margin-left: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    strong { color: var(--text); }
+    .highlight { color: var(--orange); font-weight: 600; }
+    .tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 6px;
+      background: rgba(255, 149, 93, 0.15);
+      border: 1px solid var(--orange);
+      color: var(--orange);
+      font-size: 13px;
+      font-weight: 600;
+      width: fit-content;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      padding: 16px 20px;
+    }
+    .card h3 { font-size: 16px; color: var(--mint); margin-bottom: 6px; }
+    .card p { font-size: 14px; }
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding-top: 12px;
+    }
+    @media print {
+      body { background: #000; padding: 0; }
+      .slide { box-shadow: none; border: none; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SLIDE 1 -->
+  <div class="slide">
+    <div class="slide-header">
+      <div class="brand">⬡ ARES · MARS SURFACE SYSTEMS</div>
+      <div class="slide-num">SLIDE 01 / 07</div>
+    </div>
+    <div class="slide-body" style="text-align: center; align-items: center;">
+      <span class="tag">NASA SPACE APPS CHALLENGE 2026</span>
+      <h1 style="font-size: 48px; margin-top: 12px;">ARES · Martian EVA Survival Planner</h1>
+      <p style="font-size: 20px; color: var(--orange); max-width: 720px;">
+        An autonomous, science-driven navigation and life-support engine for human exploration at Gale Crater, Mars.
+      </p>
+      <p style="font-size: 14px; color: var(--muted); margin-top: 20px;">
+        Team: <strong>La Combi Espacial</strong> · Challenge: <em>Interplanetary Survival Guide: Martian Map</em>
+      </p>
+    </div>
+    <div class="slide-footer">
+      <span>NASA Open Data · Gale Crater, Mars</span>
+      <span>Live Engine: ares-mars-planner.onrender.com</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 2 -->
+  <div class="slide">
+    <div class="slide-header">
+      <div class="brand">⬡ ARES · THE CHALLENGE</div>
+      <div class="slide-num">SLIDE 02 / 07</div>
+    </div>
+    <div class="slide-body">
+      <h2>The Problem: Spacewalks on Mars are Fatal Without Smart Routing</h2>
+      <p>
+        Future astronauts exploring Gale Crater cannot simply rely on tourist maps or straight-line walking:
+      </p>
+      <div class="grid">
+        <div class="card">
+          <h3>🏔️ Deadly Terrain & Sand Slopes</h3>
+          <p>Slopes exceeding 25° in soft sand or rocky scarps cause rover rollovers and catastrophic astronaut suit falls.</p>
+        </div>
+        <div class="card">
+          <h3>⏱️ Finite Metabolic Oxygen</h3>
+          <p>Walking in a 180 kg pressurized EVA suit burns oxygen quadratically with incline. Running out is fatal.</p>
+        </div>
+        <div class="card">
+          <h3>⚡ Sudden Solar Storms</h3>
+          <p>Solar Particle Events (SPE) can deliver lethal radiation doses in open air without immediate shelter.</p>
+        </div>
+        <div class="card">
+          <h3>📁 Fragmented Planetary Data</h3>
+          <p>NASA elevation, rover routes, and radiation archives exist in separate, complex scientific archives.</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>Operational Safety Challenge</span>
+      <span>NASA Space Apps Challenge 2026</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 3 -->
+  <div class="slide">
+    <div class="slide-header">
+      <div class="brand">⬡ ARES · SCIENTIFIC DATA</div>
+      <div class="slide-num">SLIDE 03 / 07</div>
+    </div>
+    <div class="slide-body">
+      <h2>Authentic NASA Open Data Integration</h2>
+      <p>ARES does not use imaginary heightmaps. It ingests <strong>100% authentic NASA/PDS datasets</strong> covering a 4×4 km sector of Gale Crater:</p>
+      <ul>
+        <li><strong>HiRISE Stereo DTM (MRO):</strong> True metric elevation (~1 m/px) from product <code>DTEEC_040770_1755</code>, providing real slope gradients and impassable obstacle boundaries.</li>
+        <li><strong>NASA MMGIS Traverse:</strong> 132 historical waypoints from Curiosity's traverse across Bagnold Dunes.</li>
+        <li><strong>MSL RAD Sensor:</strong> Historical cosmic ray and solar particle dose rates (micrograys/hour) per sol.</li>
+        <li><strong>MSL REMS Weather Station:</strong> Martian seasonal solar longitude (Ls) and atmospheric telemetry.</li>
+      </ul>
+    </div>
+    <div class="slide-footer">
+      <span>NASA Planetary Data System (PDS) & MMGIS</span>
+      <span>Verified Scientific Datasets</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 4 -->
+  <div class="slide">
+    <div class="slide-header">
+      <div class="brand">⬡ ARES · CORE ALGORITHMS</div>
+      <div class="slide-num">SLIDE 04 / 07</div>
+    </div>
+    <div class="slide-body">
+      <h2>Smart Pathfinding: A* & TSP Optimization</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>A* Energy-Minimizing Search</h3>
+          <p>Calculates the optimal walking path over actual topography using Minetti's human metabolic cost function, penalizing steep climbs and strictly circumnavigating cliff hazards.</p>
+        </div>
+        <div class="card">
+          <h3>Traveling Salesperson (TSP) Order</h3>
+          <p>When an astronaut marks up to 20 scientific sampling sites, ARES applies exact permutations and 2-opt heuristics to automatically reorder the circuit for minimal travel distance.</p>
+        </div>
+      </div>
+      <p style="margin-top: 12px; font-size: 15px; color: var(--muted);">
+        Result: Traverses are mathematically optimized for minimum fatigue, zero cliff crossings, and maximum science output.
+      </p>
+    </div>
+    <div class="slide-footer">
+      <span>Mathematical Optimization Engine</span>
+      <span>A* Search · TSP Heuristics</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 5 -->
+  <div class="slide">
+    <div class="slide-header">
+      <div class="brand">⬡ ARES · LIFE SUPPORT</div>
+      <div class="slide-num">SLIDE 05 / 07</div>
+    </div>
+    <div class="slide-body">
+      <h2>Oxygen Profiling & Solar Storm Evacuation</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Dynamic O₂ Profile Curve</h3>
+          <p>Simulates oxygen depletion as a function of suited mass (180 kg) and slope grade. Issues visual alerts if final reserves drop below the vital 15% safety threshold.</p>
+        </div>
+        <div class="card">
+          <h3>Emergency Evacuation Vector</h3>
+          <p>At any point along the traverse, a solar particle alert triggers an instant escape calculation back to the habitat, verifying whether the astronaut can reach the airlock safely.</p>
+        </div>
+      </div>
+      <p style="margin-top: 8px;">
+        Interactive chart: Elevation and remaining oxygen are plotted side-by-side along every meter of the mission.
+      </p>
+    </div>
+    <div class="slide-footer">
+      <span>Human Survival Systems</span>
+      <span>Life-Support Simulation</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 6 -->
+  <div class="slide">
+    <div class="slide-header">
+      <div class="brand">⬡ ARES · USER EXPERIENCE</div>
+      <div class="slide-num">SLIDE 06 / 07</div>
+    </div>
+    <div class="slide-body">
+      <h2>Interactive 2D / 3D Multi-Sensor Experience</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Tactical 2D & Orbit 3D</h3>
+          <p>Smooth 60 FPS Canvas rendering allowing astronauts to orbit, tilt, and zoom into real Martian craters, dunes, and ridges.</p>
+        </div>
+        <div class="card">
+          <h3>Multi-Sensor View Switcher</h3>
+          <p>Toggle between real HiRISE orbital imagery and cell-by-cell hypsometric DEM color topography with 100% mathematical alignment.</p>
+        </div>
+        <div class="card">
+          <h3>Bilingual Localization</h3>
+          <p>Full English and Spanish interface with immediate one-click language toggle for international crew accessibility.</p>
+        </div>
+        <div class="card">
+          <h3>JSON Flight Plan Export</h3>
+          <p>Download complete expedition plans with real georeferenced coordinates for rover onboard computers.</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>React 19 · Vite · Canvas API · FastAPI</span>
+      <span>Zero External Map Dependencies</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 7 -->
+  <div class="slide">
+    <div class="slide-header">
+      <div class="brand">⬡ ARES · SUMMARY & VISION</div>
+      <div class="slide-num">SLIDE 07 / 07</div>
+    </div>
+    <div class="slide-body" style="text-align: center; align-items: center;">
+      <span class="tag">FUTURE OF HUMAN MARS EXPLORATION</span>
+      <h1 style="font-size: 38px; margin-top: 10px;">Safer, Smarter Marswalks</h1>
+      <p style="max-width: 720px; font-size: 18px; margin-top: 10px;">
+        ARES turns open planetary science into actionable survival tools. By ensuring that every EVA is safe, energy-efficient, and scientifically rich, we bring humanity one step closer to living on the Red Planet.
+      </p>
+      <div style="margin-top: 24px; display: flex; gap: 24px;">
+        <div class="card" style="text-align: left;">
+          <p><strong>Live Web Demo:</strong></p>
+          <p style="color: var(--mint);">https://ares-mars-planner.onrender.com/</p>
+        </div>
+        <div class="card" style="text-align: left;">
+          <p><strong>Open Source Code:</strong></p>
+          <p style="color: var(--orange);">https://github.com/DraXerT-Dev/ares-mars-planner</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>Team La Combi Espacial · NASA Space Apps Challenge 2026</span>
+      <span>Thank you!</span>
+    </div>
+  </div>
+
+</body>
+</html>
