@@ -1,3 +1,5 @@
+import math
+
 from ares.config import Settings
 from ares.domain.mission import plan_eva_mission
 from ares.domain.models import MissionStatus
@@ -99,14 +101,17 @@ class MissionService:
             )
             if not evacuation:
                 return None
-            oxygen_at_alert = max(0.0, oxygen_at_alert)
+            oxygen_at_alert = float(max(0.0, oxygen_at_alert))
             remaining = round(oxygen_at_alert - float(evacuation["o2_consumido_pct"]), 2)
             return {
-                "punto_alerta": list(alert_point),
+                "punto_alerta": [int(value) for value in alert_point],
                 "o2_restante_antes": round(oxygen_at_alert, 2),
                 "o2_restante": remaining,
-                "supervivencia": remaining >= self._minimum_reserve,
-                **evacuation,
+                "supervivencia": bool(remaining >= self._minimum_reserve),
+                "ruta": [[int(value) for value in point] for point in evacuation["ruta"]],
+                "distancia_m": round(float(evacuation["distancia_m"]), 1),
+                "o2_consumido_pct": round(float(evacuation["o2_consumido_pct"]), 2),
+                "radiacion_mSv": round(float(evacuation["radiacion_mSv"]), 3),
             }
         except (ValueError, IndexError, KeyError):
             return None
