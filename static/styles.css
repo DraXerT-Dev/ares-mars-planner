@@ -110,6 +110,7 @@ h1, h2, h3, p { margin: 0; }
 .map-title h2 span { color: var(--orange); }
 .map-actions { display: flex; align-items: center; gap: 8px; }
 .view-switch { display: flex; padding: 3px; border: 1px solid var(--line); border-radius: 6px; background: #141613; }
+.texture-switch .view-button { min-width: unset; padding: 0 7px; display: inline-flex; align-items: center; gap: 4px; }
 .view-button { min-width: 37px; height: 25px; border: 0; border-radius: 4px; background: transparent; color: var(--muted); cursor: pointer; font: 10px "DM Mono", monospace; }
 .view-button.active { background: #925b3e; color: #fff3e8; }
 .icon-button, .map-tools button { width: 28px; height: 28px; border: 1px solid var(--line); border-radius: 5px; background: #1b1e1a; color: var(--muted); cursor: pointer; }

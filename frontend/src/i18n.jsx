@@ -72,6 +72,7 @@ const messages = {
     exportPlan: "Exportar misión (JSON)", exportedSuccess: "Plan de misión descargado.",
     optimizeStops: "Optimizar orden (TSP)", optimizeStopsDesc: "Reordena las paradas para minimizar la distancia total",
     deleteStop: "Eliminar parada", elevationAndO2: "ELEVACIÓN Y O₂ ESTIMADO",
+    textureHirise: "HiRISE Orto", textureMonteSharp: "Monte Sharp", textureDem: "DEM Color",
     stops: {
       estratos: ["Afloramiento estratificado", "Sedimentología", "Las capas sedimentarias de Gale conservan indicios de antiguos ambientes con agua."],
       arcillas: ["Zona de minerales arcillosos", "Mineralogía", "Los minerales arcillosos del entorno de Aeolis Mons son compatibles con alteración por agua."],
@@ -148,6 +149,7 @@ const messages = {
     exportPlan: "Export mission (JSON)", exportedSuccess: "Mission plan downloaded.",
     optimizeStops: "Optimize order (TSP)", optimizeStopsDesc: "Reorder stops to minimize total traverse distance",
     deleteStop: "Delete stop", elevationAndO2: "ELEVATION & ESTIMATED O₂",
+    textureHirise: "HiRISE Ortho", textureMonteSharp: "Mount Sharp", textureDem: "DEM Color",
     stops: {
       estratos: ["Layered outcrop", "Sedimentology", "Gale's sedimentary layers preserve evidence of ancient environments involving water."],
       arcillas: ["Clay-bearing region", "Mineralogy", "Clay minerals around Aeolis Mons are consistent with alteration by water."],

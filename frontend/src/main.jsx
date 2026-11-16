@@ -20,6 +20,7 @@ function PlannerApp() {
   const [curiosityRoute, setCuriosityRoute] = useState(null);
   const [radiationData, setRadiationData] = useState(null);
   const [remsData, setRemsData] = useState(null);
+  const [mapTexture, setMapTexture] = useState("hirise");
   const [image, setImage] = useState(null);
   const [view, setView] = useState("2d");
   const [layers, setLayers] = useState({
@@ -64,14 +65,6 @@ function PlannerApp() {
         const hasDtm = Boolean(terrainData.geografia);
         setLayers(current => ({ ...current, image: true, elevation: hasDtm }));
         setCursor(hasDtm ? "DTM HiRISE · GALE" : "RETÍCULA LOCAL · DEMO");
-        const reference = new Image();
-        reference.onload = () => {
-          if (active) setImage(reference);
-        };
-        reference.onerror = () => {
-          if (active) setNotice("No se cargó la imagen de referencia; se mostrará el modelo de relieve.");
-        };
-        reference.src = hasDtm ? hiriseOrthoTile : "/assets/optica_hirise.jpg";
       } catch (error) {
         if (active) setNotice(error.message || "No se pudieron cargar los datos.");
       } finally {
@@ -81,6 +74,27 @@ function PlannerApp() {
     loadData();
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    if (!terrain) return undefined;
+    let active = true;
+    const hasDtm = Boolean(terrain.geografia);
+    const reference = new Image();
+    reference.onload = () => {
+      if (active) setImage(reference);
+    };
+    reference.onerror = () => {
+      if (active) setNotice("No se cargó la textura seleccionada; se mostrará el relieve sintético.");
+    };
+    if (mapTexture === "hirise") {
+      reference.src = hasDtm ? hiriseOrthoTile : "/assets/optica_hirise.jpg";
+    } else if (mapTexture === "monte_sharp") {
+      reference.src = "/assets/optica_hirise.jpg";
+    } else if (mapTexture === "dem") {
+      reference.src = "/assets/dem_monte_sharp.jpg";
+    }
+    return () => { active = false; };
+  }, [mapTexture, terrain]);
 
   useEffect(() => {
     const canvas = mapCanvasRef.current;
@@ -349,6 +363,11 @@ function PlannerApp() {
             <div className="map-toolbar">
               <div className="map-title"><span className="eyebrow">{t.surfaceMars}</span><h2>{hasGeoreferencedDtm ? t.hiriseCrop : "Mount Sharp"} <span>·</span> {t.galeCrater}</h2></div>
               <div className="map-actions">
+                <div className="view-switch texture-switch" role="group" aria-label="Fondo del mapa">
+                  <button className={`view-button ${mapTexture === "hirise" ? "active" : ""}`} onClick={() => setMapTexture("hirise")} title="HiRISE Ortoimagen">🛰️ {t.textureHirise}</button>
+                  <button className={`view-button ${mapTexture === "monte_sharp" ? "active" : ""}`} onClick={() => setMapTexture("monte_sharp")} title="Monte Sharp Óptico">🏔️ {t.textureMonteSharp}</button>
+                  <button className={`view-button ${mapTexture === "dem" ? "active" : ""}`} onClick={() => setMapTexture("dem")} title="Topografía DEM Falso Color">🗺️ {t.textureDem}</button>
+                </div>
                 <div className="view-switch" role="group" aria-label={t.viewMap}>
                   <button className={`view-button ${view === "2d" ? "active" : ""}`} onClick={() => setView("2d")}>2D</button>
                   <button className={`view-button ${view === "3d" ? "active" : ""}`} onClick={() => setView("3d")}>3D</button>
