@@ -13,6 +13,11 @@ logger = logging.getLogger(__name__)
 # de imágenes de demostración).
 _SLOPE_LIMIT_DEG = 25.0
 
+# Submuestreo del DTM al leerlo. A 1,01 m/píxel nativo, stride=4 deja ~4 m de
+# muestreo (más fino que las celdas de trabajo de ~20 m) y reduce el pico de
+# memoria de ~1,2 GB a unos pocos MB, imprescindible en el plan free de Render.
+_DTM_STRIDE = 4
+
 
 def _load_terrain_from_dtm(
     ruta_dtm: str,
@@ -25,7 +30,7 @@ def _load_terrain_from_dtm(
     muestran como contexto temporal, pero no se interpolan ni cambian el coste
     espacial del A*.
     """
-    dtm = load_hirise_dtm(ruta_dtm, region_dtm)
+    dtm = load_hirise_dtm(ruta_dtm, region_dtm, _DTM_STRIDE)
     grids = dtm.muestrear(tamano, region_dtm)
 
     dem = grids["dem"]

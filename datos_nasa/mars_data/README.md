@@ -159,6 +159,10 @@ humana** (ver limitaciones en §3).
   del DTM (302 MB).
 - Descarga verificada por `Content-Length` HTTP + tamaño en disco exacto
   (302.839.360 bytes) para el DTM.
+- Para no agotar la cuota gratuita de Git LFS, el JP2 de la ortoimagen
+  (294 MB), los `.TAB` de REMS (83 MB) y `MSL_traverse.json` (1,3 MB) se
+  conservan solo en local y están excluidos en `.gitignore`: la aplicación no
+  los necesita en tiempo de ejecución.
 
 ## Integración actual en ARES
 
@@ -166,8 +170,10 @@ humana** (ver limitaciones en §3).
   cercano a Bradbury Landing: latitud −4,6504° a −4,5840°, longitud Este
   137,3735° a 137,4405°. La cobertura queda dentro de los límites del producto.
 - El motor remuestrea ese recorte a 200 × 200 celdas, aproximadamente 20 m entre
-  celdas, y calcula pendientes sobre el DTM nativo de ~1 m/píxel antes del
-  remuestreo. Las celdas sin elevación válida se marcan como intransitables.
+  celdas. Para acotar el uso de memoria, el DTM se lee submuestreando 1 de cada
+  4 píxeles nativos (~4 m de paso) y la pendiente se calcula con la distancia
+  real entre los píxeles conservados. Las celdas sin elevación válida se marcan
+  como intransitables.
 - El recorte ortográfico de 200 × 200 se distribuye con el frontend y queda
   alineado con los límites de trabajo. El recorrido NASA/MMGIS aporta 132
   waypoints consecutivos en el mapa, entre los soles 347 y 669; no representa

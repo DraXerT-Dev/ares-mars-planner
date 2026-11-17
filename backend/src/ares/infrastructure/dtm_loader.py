@@ -113,25 +113,48 @@ class HiRiseDtm:
             raise ValueError("La rejilla de salida debe tener al menos 2 filas y 2 columnas.")
         if not (lat_min < lat_max and lon_min < lon_max):
             raise ValueError("La región del DTM debe tener límites crecientes.")
+        # Tolerancia de una celda muestreada: con submuestreo, la última
+        # fila/columna conservada puede quedar a menos de un paso del borde
+        # nativo solicitado.
+        tol_lat = (self.lat_max - self.lat_min) / max(self.lineas - 1, 1)
+        tol_lon = (self.lon_este - self.lon_oeste) / max(self.muestras - 1, 1)
         if (
-            lat_min < self.lat_min
-            or lat_max > self.lat_max
-            or lon_min < self.lon_oeste
-            or lon_max > self.lon_este
+            lat_min < self.lat_min - tol_lat
+            or lat_max > self.lat_max + tol_lat
+            or lon_min < self.lon_oeste - tol_lon
+            or lon_max > self.lon_este + tol_lon
         ):
             raise ValueError("La región solicitada está fuera de la cobertura del DTM.")
 
-        fila0 = round(
-            (self.lat_max - lat_max) / (self.lat_max - self.lat_min) * (self.lineas - 1)
+        fila0 = max(
+            0,
+            round((self.lat_max - lat_max) / (self.lat_max - self.lat_min) * (self.lineas - 1)),
         )
-        fila1 = round(
-            (self.lat_max - lat_min) / (self.lat_max - self.lat_min) * (self.lineas - 1)
+        fila1 = min(
+            self.lineas - 1,
+            max(
+                0,
+                round(
+                    (self.lat_max - lat_min)
+                    / (self.lat_max - self.lat_min)
+                    * (self.lineas - 1)
+                ),
+            ),
         )
-        col0 = round(
-            (lon_min - self.lon_oeste) / (self.lon_este - self.lon_oeste) * (self.muestras - 1)
+        col0 = max(
+            0,
+            round((lon_min - self.lon_oeste) / (self.lon_este - self.lon_oeste) * (self.muestras - 1)),
         )
-        col1 = round(
-            (lon_max - self.lon_oeste) / (self.lon_este - self.lon_oeste) * (self.muestras - 1)
+        col1 = min(
+            self.muestras - 1,
+            max(
+                0,
+                round(
+                    (lon_max - self.lon_oeste)
+                    / (self.lon_este - self.lon_oeste)
+                    * (self.muestras - 1)
+                ),
+            ),
         )
 
         elev = self.elevacion[fila0 : fila1 + 1, col0 : col1 + 1]
@@ -183,7 +206,10 @@ class HiRiseDtm:
 def _load_cached(
     ruta: str,
     region: tuple[float, float, float, float] | None,
+    stride: int,
 ) -> HiRiseDtm:
+    if not 1 <= stride <= 16:
+        raise ValueError(f"stride debe estar entre 1 y 16 (recibido {stride}).")
     path = Path(ruta)
     label = parse_pds3_label(path)
 
@@ -251,6 +277,22 @@ def _load_cached(
         columna0 = max(0, math.floor(columna_inicio) - 1)
         columna1 = min(muestras, math.ceil(columna_final) + 2)
 
+        # Con submuestreo se ancla el final del recorte a la última fila/columna
+        # necesaria (ceil del borde pedido) para que la región quede cubierta
+        # por la rejilla submuestreada; el inicio conserva hasta `stride-1`
+        # píxeles extra de margen.
+        if stride > 1:
+            fila_ini = max(0, math.floor(fila_inicio) - 1 - (stride - 1))
+            fila_fin = min(lineas - 1, math.ceil(fila_final))
+            col_ini = max(0, math.floor(columna_inicio) - 1 - (stride - 1))
+            col_fin = min(muestras - 1, math.ceil(columna_final))
+            filas = (fila_fin - fila_ini) // stride + 1
+            columnas = (col_fin - col_ini) // stride + 1
+            fila0 = fila_fin - (filas - 1) * stride
+            columna0 = col_fin - (columnas - 1) * stride
+            fila1 = fila_fin + 1
+            columna1 = col_fin + 1
+
         if record_bytes != muestras * np.dtype(dtype).itemsize:
             raise ValueError(
                 f"{path.name} contiene bytes de relleno por fila; no se puede recortar por ventana."
@@ -262,13 +304,20 @@ def _load_cached(
             offset=image_offset,
             shape=(lineas, muestras),
         )
-        elevacion = np.asarray(source[fila0:fila1, columna0:columna1], dtype=np.float32).copy()
+        elevacion = np.asarray(
+            source[fila0:fila1:stride, columna0:columna1:stride], dtype=np.float32
+        ).copy()
         del source
     else:
-        datos = np.fromfile(path, dtype=dtype, count=lineas * muestras, offset=image_offset)
-        if datos.size != lineas * muestras:
-            raise ValueError(f"{path.name} incompleto: {datos.size} de {lineas * muestras} valores.")
-        elevacion = datos.reshape(lineas, muestras).astype(np.float32, copy=False)
+        source = np.memmap(
+            path,
+            dtype=dtype,
+            mode="r",
+            offset=image_offset,
+            shape=(lineas, muestras),
+        )
+        elevacion = np.asarray(source[::stride, ::stride], dtype=np.float32).copy()
+        del source
 
     scaling_factor = _as_float(label, "SCALING_FACTOR", default=1.0)
     value_offset = _as_float(label, "OFFSET", default=0.0)
@@ -286,8 +335,23 @@ def _load_cached(
     # Pendiente en grados a escala nativa: gradiente de Sobel (m/m) con el
     # paso real en metros dado por MAP_SCALE. Una fila de solapamiento conserva
     # el vecindario Sobel 3x3 entre bloques sin crear arreglos temporales grandes.
-    latitudes = lat_max - np.arange(fila0, fila1, dtype=np.float32) * np.float32(lat_step_deg)
-    x_scale = escala_m_px * np.cos(np.radians(latitudes))
+    # Paso efectivo tras el submuestreo: la pendiente usa la distancia real
+    # entre los píxeles conservados (escala * stride).
+    step_lat_deg = lat_step_deg * stride
+    step_lon_deg = lon_step_deg * stride
+    escala_efectiva = escala_m_px * stride
+
+    if region is not None:
+        lat_max = lat_max - fila0 * lat_step_deg
+        lon_oeste = lon_oeste + columna0 * lon_step_deg
+
+    lineas = elevacion.shape[0]
+    muestras = elevacion.shape[1]
+    lat_min = lat_max - (lineas - 1) * step_lat_deg
+    lon_este = lon_oeste + (muestras - 1) * step_lon_deg
+
+    latitudes = lat_max - np.arange(lineas, dtype=np.float32) * np.float32(step_lat_deg)
+    x_scale = escala_efectiva * np.cos(np.radians(latitudes))
     pendiente = np.empty_like(elevacion)
     for inicio in range(0, elevacion.shape[0], _SLOPE_CHUNK_ROWS):
         fin = min(inicio + _SLOPE_CHUNK_ROWS, elevacion.shape[0])
@@ -303,21 +367,13 @@ def _load_cached(
         gy = gy[inicio_local:fin_local]
 
         gx /= 8.0 * x_scale[inicio:fin, None]
-        gy /= 8.0 * escala_m_px
+        gy /= 8.0 * escala_efectiva
         np.hypot(gx, gy, out=gx)
         np.arctan(gx, out=gx)
         np.degrees(gx, out=gx)
         pendiente[inicio:fin] = gx
 
     pendiente[~valido] = np.nan
-
-    if region is not None:
-        lat_max -= fila0 * lat_step_deg
-        lat_min = lat_max - (fila1 - fila0 - 1) * lat_step_deg
-        lon_oeste += columna0 * lon_step_deg
-        lon_este = lon_oeste + (columna1 - columna0 - 1) * lon_step_deg
-        lineas = fila1 - fila0
-        muestras = columna1 - columna0
 
     return HiRiseDtm(
         elevacion=elevacion,
@@ -326,7 +382,7 @@ def _load_cached(
         lat_min=lat_min,
         lon_este=lon_este,
         lon_oeste=lon_oeste,
-        escala_m_px=escala_m_px,
+        escala_m_px=escala_efectiva,
         lineas=lineas,
         muestras=muestras,
     )
@@ -335,6 +391,13 @@ def _load_cached(
 def load_hirise_dtm(
     path: str | Path,
     region: tuple[float, float, float, float] | None = None,
+    stride: int = 1,
 ) -> HiRiseDtm:
-    """Carga un DTM completo o una ventana geográfica y calcula pendientes a escala nativa."""
-    return _load_cached(str(path), region)
+    """Carga un DTM completo o una ventana geográfica y calcula pendientes a escala nativa.
+
+    `stride` submuestrea filas y columnas al leer del memmap (1 = resolución
+    nativa). Con el DTM de Gale (302 MB), stride=4 reduce el pico de memoria de
+    ~1,2 GB a unos pocos MB, conservando muestreo de ~4 m para rejillas de
+    trabajo de ~20 m.
+    """
+    return _load_cached(str(path), region, stride)

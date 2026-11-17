@@ -9,3 +9,9 @@ frontend/node_modules/
 frontend/dist/
 debug_rutas.png
 mision_ruta.json
+
+# Productos NASA descargados que la app no consume: se conservan en local,
+# no se versionan (ahorran cuota de Git LFS y peso del repositorio).
+datos_nasa/mars_data/ortho/*.JP2
+datos_nasa/mars_data/rems/*.TAB
+datos_nasa/mars_data/route/MSL_traverse.json

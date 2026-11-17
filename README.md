@@ -5,7 +5,7 @@
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?logo=fastapi&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=111)
 ![NASA Open Data](https://img.shields.io/badge/data-NASA%20Open%20Data-FC3D21)
-![Tests](https://img.shields.io/badge/tests-29%20passing-62C46C)
+![Tests](https://img.shields.io/badge/tests-28%20passing-62C46C)
 
 **ARES** es un planificador interactivo de caminatas extravehiculares (EVA) para
 el cráter Gale. Integra terreno e imágenes de NASA con navegación 2D/3D,
@@ -50,17 +50,18 @@ destinos, calcular una travesía y comprobar que existe una ruta de regreso.
 
 | Capa | Misión o producto | Uso en ARES |
 |---|---|---|
-| Elevación | [HiRISE DTM `DTEEC_040770_1755_039280_1755_A01`](https://hirise-pds.lpl.arizona.edu/PDS/DTM/ESP/ORB_040700_040799/ESP_040770_1755_ESP_039280_1755/DTEEC_040770_1755_039280_1755_A01.IMG) | Relieve, pendientes y zonas intransitables |
-| Imagen orbital | Ortoimagen HiRISE del mismo par estéreo | Base visual alineada con el DTM |
-| Recorrido | [NASA MMGIS · Curiosity/MSL](https://mars.nasa.gov/msl-map/) | 132 waypoints del rover dentro del recorte |
-| Radiación | [MSL RAD RDR · NASA PDS](https://pds-ppi.igpp.ucla.edu/data/MSL-M-RAD-3-RDR-V1.0/) | Contexto temporal de dosis B/E por sol |
-| Meteorología | [MSL REMS EDR · NASA PDS](https://pds-atmospheres.nmsu.edu/data_and_services/atmospheres_data/MARS/curiosity/rems.html) | Ciclo estacional marciano (Ls), soles y telemetría ambiental |
+| Elevación | [HiRISE DTM `DTEEC_040770_1755_039280_1755_A01`](https://hirise-pds.lpl.arizona.edu/PDS/DTM/ESP/ORB_040700_040799/ESP_040770_1755_ESP_039280_1755/DTEEC_040770_1755_039280_1755_A01.IMG) · `MRO-M-HIRISE-5-DTM-V1.0` | Relieve, pendientes y zonas intransitables |
+| Imagen orbital | [Ortoimagen HiRISE `ESP_040770_1755_RED_A_01_ORTHO`](https://hirise-pds.lpl.arizona.edu/PDS/DTM/ESP/ORB_040700_040799/ESP_040770_1755_ESP_039280_1755/ESP_040770_1755_RED_A_01_ORTHO.JP2) del mismo par estéreo | Base visual alineada con el DTM |
+| Recorrido | [NASA MMGIS · Curiosity waypoints](https://mars.nasa.gov/mmgis-maps/MSL/Layers/json/MSL_waypoints.json) | 132 waypoints del rover dentro del recorte |
+| Radiación | [MSL RAD RDR · NASA PDS](https://pds-ppi.igpp.ucla.edu/data/MSL-M-RAD-3-RDR-V1.0/) · `MSL-M-RAD-3-RDR-V1.0` | Contexto temporal de dosis B/E por sol |
+| Meteorología | [MSL REMS EDR · NASA PDS](https://atmos.nmsu.edu/PDS/data/mslrem_0001/) · `MSL-M-REMS-2-EDR-V1.0` | Ciclo estacional marciano (Ls), soles y telemetría ambiental |
 
 El área de trabajo cubre aproximadamente **4 × 4 km**, remuestreada a una
-cuadrícula de 200 × 200 celdas (~20 m/celda). La pendiente se calcula primero
-sobre el DTM nativo de ~1 m/píxel. La procedencia, transformación y limitaciones
-de cada producto están documentadas en
-[`datos_nasa/mars_data/README.md`](datos_nasa/mars_data/README.md).
+cuadrícula de 200 × 200 celdas (~20 m/celda). El DTM se lee submuestreando
+1 de cada 4 píxeles nativos (~4 m de muestreo) para acotar el uso de memoria,
+y la pendiente se calcula con la distancia real entre los píxeles conservados.
+La procedencia, transformación y limitaciones de cada producto están
+documentadas en [`datos_nasa/mars_data/README.md`](datos_nasa/mars_data/README.md).
 
 ## Cómo funciona
 
@@ -131,7 +132,7 @@ npm.cmd test
 npm.cmd run build
 ```
 
-Estado verificado: **25 pruebas de backend + 4 pruebas de frontend aprobadas (29 en total)**.
+Estado verificado: **28 pruebas de backend + 4 pruebas de frontend aprobadas (32 en total)**.
 
 ## Despliegue
 
@@ -156,6 +157,12 @@ operaciones reales**.
 
 Estas distinciones también aparecen dentro de la interfaz para evitar confundir
 observaciones científicas con estimaciones del modelo.
+
+## Licencia
+
+Código publicado bajo [licencia MIT](LICENSE). Los productos de datos de NASA
+conservan sus propios términos de uso y deben citarse según la documentación de
+cada archivo en `datos_nasa/mars_data/README.md`.
 
 ---
 

@@ -187,3 +187,51 @@ def test_load_hirise_dtm_crops_region_before_calculating_slope(tmp_path):
     assert np.allclose(cropped_grid["dem"], full_grid["dem"], atol=1e-4)
     assert np.allclose(cropped_grid["pendiente_deg"], full_grid["pendiente_deg"], atol=1e-4)
     assert np.array_equal(cropped_grid["valido"], full_grid["valido"])
+
+
+def test_stride_subsamples_grid_but_keeps_geometric_slope(tmp_path):
+    ruta, _ = _dtm_plano_con_rampa(tmp_path)
+    full_dtm = load_hirise_dtm(ruta)
+    sub_dtm = load_hirise_dtm(ruta, stride=4)
+
+    # 40 líneas / 512 muestras con stride 4 -> 10 x 128, a 4 m por píxel.
+    assert (sub_dtm.lineas, sub_dtm.muestras) == (10, 128)
+    assert sub_dtm.escala_m_px == pytest.approx(full_dtm.escala_m_px * 4)
+    assert sub_dtm.lat_max == pytest.approx(full_dtm.lat_max)
+
+    # La rampa de 100 m sigue midiendo 68,7°: el paso efectivo compensa el
+    # submuestreo, así que la pendiente no se degrada.
+    pendiente_teorica = np.degrees(np.arctan(100.0 / 39.0))
+    interior = sub_dtm.pendiente_deg[1:-1, 1:-1]
+    assert np.allclose(interior, pendiente_teorica, atol=0.5)
+
+
+def test_stride_region_covers_requested_bounds(tmp_path):
+    ruta, _ = _dtm_plano_con_rampa(tmp_path)
+    full_dtm = load_hirise_dtm(ruta)
+    row_step = (full_dtm.lat_max - full_dtm.lat_min) / (full_dtm.lineas - 1)
+    col_step = (full_dtm.lon_este - full_dtm.lon_oeste) / (full_dtm.muestras - 1)
+    region = (
+        full_dtm.lat_max - 35.5 * row_step,
+        full_dtm.lat_max - 5.5 * row_step,
+        full_dtm.lon_oeste + 50.5 * col_step,
+        full_dtm.lon_oeste + 450.5 * col_step,
+    )
+
+    dtm = load_hirise_dtm(ruta, region, stride=4)
+    assert dtm.lat_min <= region[0] + 1e-12
+    assert dtm.lat_max >= region[1] - 1e-12
+    assert dtm.lon_oeste <= region[2] + 1e-12
+    assert dtm.lon_este >= region[3] - 1e-12
+
+    rejilla = dtm.muestrear((20, 20), region)
+    assert rejilla["dem"].shape == (20, 20)
+    assert rejilla["valido"].all()
+
+
+def test_stride_fuera_de_rango(tmp_path):
+    ruta, _ = _dtm_plano_con_rampa(tmp_path)
+    with pytest.raises(ValueError):
+        load_hirise_dtm(ruta, stride=0)
+    with pytest.raises(ValueError):
+        load_hirise_dtm(ruta, stride=17)

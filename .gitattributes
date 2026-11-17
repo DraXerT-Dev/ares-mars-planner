@@ -1,4 +1,2 @@
-datos_nasa/mars_data/ortho/*.JP2 filter=lfs diff=lfs merge=lfs -text
 datos_nasa/mars_data/rad/RAD_RDR_*.TXT filter=lfs diff=lfs merge=lfs -text
-datos_nasa/mars_data/rems/*.TAB filter=lfs diff=lfs merge=lfs -text
 datos_nasa/mars_data/dtm/*.IMG filter=lfs diff=lfs merge=lfs -text
